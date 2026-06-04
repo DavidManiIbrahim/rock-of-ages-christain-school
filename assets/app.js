@@ -93,10 +93,160 @@ async function refreshPayments(){
 async function refreshOutstanding(){
   const list = document.querySelector('#outstanding-tbody');
   if(!list) return;
-  // for now just list payments as placeholder
   const payments = await listPayments();
   list.innerHTML = '';
-  // no real outstanding logic; leave empty to satisfy 'remove dummy data'
+  const keyByStudent = {};
+  payments.forEach(p => {
+    if(!keyByStudent[p.student]) keyByStudent[p.student] = 0;
+    keyByStudent[p.student] += Number(p.amount || 0);
+  });
+  Object.entries(keyByStudent).forEach(([student,total])=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><div class="td-f"><div class="ava av5">${student.slice(0,2).toUpperCase()}</div>${student}</div></td><td>—</td><td>—</td><td>₦${Number(total).toLocaleString()}</td><td>—</td><td>—</td><td><span class="pill pr">Unpaid</span></td><td><button class="btn" style="padding:3px 8px;font-size:11px;"><i class="ti ti-bell" style="font-size:11px;"></i></button></td>`;
+    list.appendChild(tr);
+  });
+}
+
+function formatStudentRow(student){
+  return `<tr data-id="${student.id}">
+    <td><div class="td-flex"><div class="ava ava-blue">${student.name.slice(0,2).toUpperCase()}</div>${student.name}</div></td>
+    <td style="color:var(--color-text-secondary)">${student.studentId}</td>
+    <td>${student.class}</td>
+    <td>${student.gender}</td>
+    <td>${student.guardian}</td>
+    <td><span class="pill ${student.feeStatus==='Paid'?'pill-green':student.feeStatus==='Partial'?'pill-amber':'pill-red'}">${student.feeStatus}</span></td>
+    <td><span class="pill ${student.status==='Active'?'pill-green':student.status==='Suspended'?'pill-amber':'pill-red'}">${student.status}</span></td>
+    <td><button class="adm-btn" onclick="editStudent(${student.id})">Edit</button> <button class="adm-btn" onclick="handleDeleteStudent(${student.id})">Delete</button></td>
+  </tr>`;
+}
+
+async function renderAdminStudents(){
+  const list = document.querySelector('#admin-students-tbody');
+  if(!list) return;
+  const filter = document.getElementById('admin-student-class-filter')?.value || 'All classes';
+  const students = await listStudents();
+  const filtered = students.filter(s => {
+    if(!filter || filter === 'All classes') return true;
+    return String(s.class || '').trim() === filter;
+  });
+  list.innerHTML = '';
+  filtered.sort((a,b)=>a.id-b.id).forEach(student => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = formatStudentRow(student);
+    list.appendChild(tr);
+  });
+}
+
+function downloadCsv(filename, rows){
+  const csv = [Object.keys(rows[0]||{}).join(','), ...rows.map(r => Object.values(r).map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+async function exportAdminStudents(){
+  await window.dbReady;
+  const filter = document.getElementById('admin-student-class-filter')?.value || 'All classes';
+  const students = await listStudents();
+  const filtered = students.filter(s => {
+    if(!filter || filter === 'All classes') return true;
+    return String(s.class || '').trim() === filter;
+  });
+  if(!filtered.length){
+    alert('No student data found for the selected filter.');
+    return;
+  }
+  const rows = filtered.map(s => ({
+    'Student ID': s.studentId || '',
+    Name: s.name || '',
+    Class: s.class || '',
+    Gender: s.gender || '',
+    Guardian: s.guardian || '',
+    'Fee Status': s.feeStatus || '',
+    Status: s.status || '',
+    Attendance: s.attendance || '',
+    'Average Score': s.avgScore || ''
+  }));
+  downloadCsv('roa-students.csv', rows);
+}
+
+async function renderTeacherStudents(){
+  const list = document.querySelector('#teacher-students-tbody');
+  if(!list) return;
+  const students = await listStudents();
+  list.innerHTML = '';
+  students.slice(0,12).forEach(student => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><div class="td-flex"><div class="ava ava-blue">${student.name.slice(0,2).toUpperCase()}</div>${student.name}</div></td><td style="color:var(--color-text-secondary)">${student.studentId}</td><td>${student.attendance||'—'}</td><td><span class="score-badge ${student.avgScore==='A'?'sb-a':student.avgScore==='B'?'sb-b':student.avgScore==='C'?'sb-c':'sb-f'}">${student.avgScore||'N/A'}</span></td><td><span class="pill ${student.status==='Active'?'pill-green':student.status==='Suspended'?'pill-amber':'pill-red'}">${student.status||'Active'}</span></td>`;
+    list.appendChild(tr);
+  });
+}
+
+function showStudentModal(student){
+  const modal = document.getElementById('student-modal');
+  if(!modal) return;
+  modal.style.display = 'flex';
+  document.getElementById('student-modal-title').textContent = student ? 'Edit student' : 'Add student';
+  document.getElementById('student-id').value = student?.id || '';
+  document.getElementById('student-name').value = student?.name || '';
+  document.getElementById('student-code').value = student?.studentId || '';
+  document.getElementById('student-class').value = student?.class || '';
+  document.getElementById('student-gender').value = student?.gender || '';
+  document.getElementById('student-guardian').value = student?.guardian || '';
+  document.getElementById('student-fee').value = student?.feeStatus || 'Paid';
+  document.getElementById('student-status').value = student?.status || 'Active';
+}
+
+function closeStudentModal(){
+  const modal = document.getElementById('student-modal');
+  if(modal) modal.style.display = 'none';
+}
+
+async function saveStudent(){
+  const id = document.getElementById('student-id').value;
+  const student = {
+    studentId: document.getElementById('student-code').value.trim() || `ROA/${Date.now()}`,
+    name: document.getElementById('student-name').value.trim(),
+    class: document.getElementById('student-class').value.trim(),
+    gender: document.getElementById('student-gender').value,
+    guardian: document.getElementById('student-guardian').value.trim(),
+    feeStatus: document.getElementById('student-fee').value,
+    status: document.getElementById('student-status').value,
+    attendance: document.getElementById('student-attendance')?.value || '—',
+    avgScore: document.getElementById('student-score')?.value || 'N/A'
+  };
+  const existingId = id ? Number(id) : null;
+  if(!student.name || !student.class){
+    alert('Student name and class are required');
+    return;
+  }
+  if(existingId){
+    student.id = existingId;
+    await updateStudent(student);
+  } else {
+    await addStudent(student);
+  }
+  closeStudentModal();
+  await renderAdminStudents();
+  await renderTeacherStudents();
+}
+
+async function editStudent(id){
+  const student = await getStudent(id);
+  showStudentModal(student);
+}
+
+async function handleDeleteStudent(id){
+  if(!confirm('Delete this student?')) return;
+  await window.deleteStudent(id);
+  await renderAdminStudents();
+  await renderTeacherStudents();
 }
 
 // On pages load, check auth and refresh lists where applicable
@@ -108,9 +258,13 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   // secure dashboards: if on dashboard pages, require role
   if(location.pathname.endsWith('admin_dashboard.html')){
     if(!requireRole('admin')) return;
+    await window.dbReady;
+    await renderAdminStudents();
   }
   if(location.pathname.endsWith('teacher_dashboard.html')){
     if(!requireRole('teacher')) return;
+    await window.dbReady;
+    await renderTeacherStudents();
   }
   if(location.pathname.endsWith('bursar_portal.html')){
     if(!requireRole('bursar')) return;

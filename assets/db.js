@@ -99,5 +99,56 @@ async function listStudents(){
   });
 }
 
-// Initialize DB and default users on load
-openDB().then(()=>ensureDefaultUsers()).catch(()=>{});
+async function getStudent(id){
+  const db = await openDB();
+  return new Promise((res,rej)=>{
+    const tx = db.transaction('students','readonly');
+    const store = tx.objectStore('students');
+    const req = store.get(Number(id));
+    req.onsuccess = ()=> res(req.result);
+    req.onerror = ()=> rej(req.error);
+  });
+}
+
+async function updateStudent(student){
+  const db = await openDB();
+  return new Promise((res,rej)=>{
+    const tx = db.transaction('students','readwrite');
+    const store = tx.objectStore('students');
+    const req = store.put(student);
+    req.onsuccess = ()=> res(req.result);
+    req.onerror = ()=> rej(req.error);
+  });
+}
+
+async function deleteStudent(id){
+  const db = await openDB();
+  return new Promise((res,rej)=>{
+    const tx = db.transaction('students','readwrite');
+    const store = tx.objectStore('students');
+    const req = store.delete(Number(id));
+    req.onsuccess = ()=> res();
+    req.onerror = ()=> rej(req.error);
+  });
+}
+
+async function ensureDefaultStudents(){
+  const existing = await listStudents();
+  if(existing.length) return;
+  const defaults = [
+    {studentId:'ROA/2024/001',name:'Adaeze Okonkwo',class:'JSS 2A',gender:'Female',guardian:'Mrs. Okonkwo',feeStatus:'Paid',status:'Active',attendance:'95%',avgScore:'A'},
+    {studentId:'ROA/2023/042',name:'Daniel Musa',class:'SS 2B',gender:'Male',guardian:'Mr. Musa',feeStatus:'Partial',status:'Active',attendance:'82%',avgScore:'B'},
+    {studentId:'ROA/2022/118',name:'Favour Eze',class:'SS 3A',gender:'Female',guardian:'Dr. Eze',feeStatus:'Paid',status:'Active',attendance:'90%',avgScore:'A'},
+    {studentId:'ROA/2024/033',name:'Gabriel Adeyemi',class:'Pry 5',gender:'Male',guardian:'Pastor Adeyemi',feeStatus:'Unpaid',status:'Suspended',attendance:'60%',avgScore:'D'},
+    {studentId:'ROA/2023/077',name:'Hope Igwe',class:'JSS 3C',gender:'Female',guardian:'Mr. Igwe',feeStatus:'Paid',status:'Active',attendance:'88%',avgScore:'B'}
+  ];
+  for(const student of defaults){
+    await addStudent(student);
+  }
+}
+
+// Initialize DB and default data on load
+window.dbReady = openDB().then(async ()=>{
+  await ensureDefaultUsers();
+  await ensureDefaultStudents();
+}).catch(()=>{});
