@@ -8,13 +8,19 @@
     
   </head>
   <body>
-    <main class="login-wrap">
+      
+      <main class="login-wrap">
+        <div class="auth-header">
+          <div class="roa-hero-cross auth-cross" aria-hidden="true"></div>
+          <div class="login-school-name center justify-content-center"><p>Rock of Ages <br> Christian School</p></div>
+        </div>
       <div class="login-box">
-        <h2 style="margin-bottom: 8px">Sign in</h2>
-        <p style="margin-bottom: 12px; color: var(--color-text-secondary)">
-          Choose your role and sign in.
-        </p>
-        <form id="login-form">
+        <div id="auth-panel-login">
+          <h2 style="margin-bottom: 8px">Sign in</h2>
+          <p style="margin-bottom: 12px; color: var(--color-text-secondary)">
+            Choose your role and sign in.
+          </p>
+          <form id="login-form">
           <div class="form-grp">
             <label>Username</label
             ><input id="login-username" required autocomplete="username" />
@@ -33,18 +39,46 @@
             style="color: #b00020; height: 18px; margin-bottom: 6px"
           ></div>
           <div class="actions">
-            <button type="submit" class="btn btn-primary">Login</button>
+              <a class="btn btn-secondary back-btn" href="index.html">Back</a>
+            <button type="submit" class="btn login-btn btn-primary">Login</button>
           </div>
         </form>
-        <p
-          style="
-            margin-top: 12px;
-            font-size: 12px;
-            color: var(--color-text-tertiary);
-          "
-        >
-          <!-- Default demo accounts: admin/admin, teacher/teacher, bursar/bursar -->
-        </p>
+        <div class="auth-footer" style="margin-top:14px; text-align:center; font-size:0.92rem; color: var(--color-text-secondary);">
+          <span>Don't have an account?</span>
+          <a href="#" id="show-signup" style="color: var(--navy); font-weight:700; text-decoration:none; margin-left:4px;">Sign up</a>
+        </div>
+      </div>
+        <div id="auth-panel-signup" style="display:none; margin-top:20px;">
+          <h3 style="margin-bottom:8px;">Create account</h3>
+          <form id="signup-form">
+            <div class="form-grp">
+              <label>Full name</label>
+              <input id="signup-name" required autocomplete="name" />
+            </div>
+            <div class="form-grp">
+              <label>Username</label>
+              <input id="signup-username" required autocomplete="username" />
+            </div>
+            <div class="form-grp">
+              <label>Password</label>
+              <input id="signup-password" type="password" required autocomplete="new-password" />
+            </div>
+            <div class="form-grp">
+              <label>Role</label>
+              <select id="signup-role" style="width:100%; padding:8px; border:0.5px solid var(--color-border-tertiary); border-radius:6px;">
+                <option value="admin">Admin</option>
+                <option value="teacher">Teacher</option>
+                <option value="bursar">Bursar</option>
+              </select>
+            </div>
+            <div id="signup-error" style="color:#b00020; min-height:18px; margin-bottom:6px;"></div>
+            <div id="signup-success" style="display:none; color:#006926; min-height:18px; margin-bottom:6px;"></div>
+            <div class="actions">
+              <a class="btn btn-secondary back-btn" href="#" id="show-login">Back to login</a>
+              <button type="submit" class="btn btn-primary">Sign up</button>
+            </div>
+          </form>
+        </div>
       </div>
     </main>
     <script src="assets/db.js"></script>

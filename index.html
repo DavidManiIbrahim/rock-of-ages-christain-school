@@ -1,4 +1,5 @@
 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="assets/styles.css">
 <script src="assets/db.js"></script>
 <script src="assets/app.js" defer></script>
@@ -10,20 +11,20 @@
 
   <!-- NAV -->
   <nav class="roa-nav">
-    <a class="roa-nav-logo" href="#">
+    <a class="roa-nav-logo" href="index.html">
       <div class="cross" aria-hidden="true"></div>
       <span>Rock of Ages<em>Christian School</em></span>
     </a>
     <ul class="roa-nav-links">
-      <li><a href="#">Home</a></li>
-      <li><a href="#">About</a></li>
-      <li><a href="#">Academics</a></li>
-      <li><a href="#">Events</a></li>
-      <li><a href="#">News</a></li>
-      <li><a href="#">Gallery</a></li>
-      <li><a href="#">Admissions</a></li>
-      <li><a href="auth.html" class="roa-nav-cta">Login</a></li>
-      <li><a href="#" class="roa-nav-cta">Contact Us</a></li>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="academics.html">Academics</a></li>
+      <li><a href="events.html">Events</a></li>
+      <li><a href="news.html">News</a></li>
+      <li><a href="gallery.html">Gallery</a></li>
+      <li><a href="admissions.html">Admissions</a></li>
+      <li><a href="auth.html" class="roa-nav-cta-login">Login</a></li>
+      <li><a href="contact.html" class="roa-nav-cta">Contact Us</a></li>
     </ul>
   </nav>
 
@@ -40,10 +41,10 @@
         <button class="btn-outline">Explore Our School</button>
       </div>
       <div class="roa-hero-stats">
-        <div class="roa-stat"><span class="num">25+</span><span class="lbl">Years of Excellence</span></div>
-        <div class="roa-stat"><span class="num">800+</span><span class="lbl">Students Enrolled</span></div>
-        <div class="roa-stat"><span class="num">98%</span><span class="lbl">WAEC Pass Rate</span></div>
-        <div class="roa-stat"><span class="num">60+</span><span class="lbl">Qualified Staff</span></div>
+        <div class="roa-stat"><span class="num" data-target="25" data-suffix="+">0+</span><span class="lbl">Years of Excellence</span></div>
+        <div class="roa-stat"><span class="num" data-target="170" data-suffix="+">0+</span><span class="lbl">Students Enrolled</span></div>
+        <div class="roa-stat"><span class="num" data-target="98" data-suffix="%">0%</span><span class="lbl">WAEC Pass Rate</span></div>
+        <div class="roa-stat"><span class="num" data-target="60" data-suffix="+">0+</span><span class="lbl">Qualified Staff</span></div>
       </div>
     </div>
   </section>
@@ -95,7 +96,7 @@
       <div class="roa-levels">
         <div class="roa-level-card">
           <div class="roa-level-header">
-            <div class="roa-level-icon">📚</div>
+            <div class="roa-level-icon" aria-hidden="true"><i class="fa-solid fa-book"></i></div>
             <div>
               <h3>Primary School</h3>
               <span>Nursery 1 — Primary 6</span>
@@ -114,10 +115,10 @@
         </div>
         <div class="roa-level-card">
           <div class="roa-level-header">
-            <div class="roa-level-icon">🎓</div>
+            <div class="roa-level-icon" aria-hidden="true"><i class="fa-solid fa-graduation-cap"></i></div>
             <div>
               <h3>Secondary School</h3>
-              <span>JSS 1 — SS3 (WAEC/NECO)</span>
+              <span>JSS 1 — SS1 </span>
             </div>
           </div>
           <div class="roa-level-body">
@@ -294,28 +295,28 @@
         <p>We'd love to hear from you. Whether you're a prospective parent, a current family, or a community partner — our doors are always open.</p>
         <div class="roa-contact-items">
           <div class="roa-contact-item">
-            <div class="roa-contact-icon" aria-hidden="true">📍</div>
+            <div class="roa-contact-icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></div>
             <div class="roa-contact-item-text">
               <div class="label">Address</div>
               <p>12 Grace Avenue, Gwarimpa, Abuja, FCT, Nigeria</p>
             </div>
           </div>
           <div class="roa-contact-item">
-            <div class="roa-contact-icon" aria-hidden="true">📞</div>
+            <div class="roa-contact-icon" aria-hidden="true"><i class="fa-solid fa-phone"></i></div>
             <div class="roa-contact-item-text">
               <div class="label">Phone</div>
               <p>+234 803 000 0000 &nbsp;|&nbsp; +234 901 000 0000</p>
             </div>
           </div>
           <div class="roa-contact-item">
-            <div class="roa-contact-icon" aria-hidden="true">✉️</div>
+            <div class="roa-contact-icon" aria-hidden="true"><i class="fa-solid fa-envelope"></i></div>
             <div class="roa-contact-item-text">
               <div class="label">Email</div>
               <p>info@rockofagesschool.edu.ng</p>
             </div>
           </div>
           <div class="roa-contact-item">
-            <div class="roa-contact-icon" aria-hidden="true">🕐</div>
+            <div class="roa-contact-icon" aria-hidden="true"><i class="fa-solid fa-clock"></i></div>
             <div class="roa-contact-item-text">
               <div class="label">School Hours</div>
               <p>Mon – Fri: 7:30 AM – 3:30 PM</p>

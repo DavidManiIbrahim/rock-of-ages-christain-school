@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — Rock of Ages Christian School</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="assets/styles.css" />
+  <script src="assets/db.js"></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <div class="roa-app">
+    <nav class="roa-nav">
+      <a class="roa-nav-logo" href="index.html">
+        <div class="cross" aria-hidden="true"></div>
+        <span>Rock of Ages<em>Christian School</em></span>
+      </a>
+      <ul class="roa-nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="academics.html">Academics</a></li>
+        <li><a href="events.html">Events</a></li>
+        <li><a href="news.html">News</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="admissions.html">Admissions</a></li>
+        <li><a href="auth.html" class="roa-nav-cta">Login</a></li>
+        <li><a href="contact.html" class="roa-nav-cta active">Contact Us</a></li>
+      </ul>
+    </nav>
+    <section class="roa-contact" id="contact">
+      <div class="roa-contact-inner">
+        <div class="roa-contact-info">
+          <div class="section-divider"><div class="section-badge">Contact Us</div></div>
+          <h2 class="section-title" style="font-family:'Playfair Display',serif;">Get in Touch</h2>
+          <p>We'd love to hear from you. Whether you're a prospective parent, a current family, or a community partner — our doors are always open.</p>
+          <div class="roa-contact-items">
+            <div class="roa-contact-item">
+              <div class="roa-contact-icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></div>
+              <div class="roa-contact-item-text">
+                <div class="label">Address</div>
+                <p>12 Grace Avenue, Gwarimpa, Abuja, FCT, Nigeria</p>
+              </div>
+            </div>
+            <div class="roa-contact-item">
+              <div class="roa-contact-icon" aria-hidden="true"><i class="fa-solid fa-phone"></i></div>
+              <div class="roa-contact-item-text">
+                <div class="label">Phone</div>
+                <p>+234 803 000 0000 &nbsp;|&nbsp; +234 901 000 0000</p>
+              </div>
+            </div>
+            <div class="roa-contact-item">
+              <div class="roa-contact-icon" aria-hidden="true"><i class="fa-solid fa-envelope"></i></div>
+              <div class="roa-contact-item-text">
+                <div class="label">Email</div>
+                <p>info@rockofagesschool.edu.ng</p>
+              </div>
+            </div>
+            <div class="roa-contact-item">
+              <div class="roa-contact-icon" aria-hidden="true"><i class="fa-solid fa-clock"></i></div>
+              <div class="roa-contact-item-text">
+                <div class="label">School Hours</div>
+                <p>Mon – Fri: 7:30 AM – 3:30 PM</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="roa-form" aria-label="Contact form">
+            <div class="roa-form-group">
+              <label for="cf-name">Full Name</label>
+              <input type="text" id="cf-name" placeholder="Your name" />
+            </div>
+            <div class="roa-form-group">
+              <label for="cf-email">Email Address</label>
+              <input type="email" id="cf-email" placeholder="you@email.com" />
+            </div>
+            <div class="roa-form-group">
+              <label for="cf-subject">Subject</label>
+              <select id="cf-subject">
+                <option>Admissions Enquiry</option>
+                <option>Academic Information</option>
+                <option>School Events</option>
+                <option>General Enquiry</option>
+              </select>
+            </div>
+            <div class="roa-form-group">
+              <label for="cf-msg">Message</label>
+              <textarea id="cf-msg" placeholder="How can we help you?"></textarea>
+            </div>
+            <button class="btn-primary" onclick="this.textContent='Message Sent ✓'; this.style.background='#2a7a2a'; this.style.color='#fff'; setTimeout(()=>{this.textContent='Send Message'; this.style.background=''; this.style.color='';}, 3000);">Send Message</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <footer class="roa-footer">
+      <div class="roa-footer-inner">
+        <div class="roa-footer-top">
+          <div class="roa-footer-brand">
+            <a class="roa-nav-logo" href="index.html" style="text-decoration:none;">
+              <div class="cross" aria-hidden="true"></div>
+              <span style="font-family:'Playfair Display',serif;color:#fff;font-size:1rem;font-weight:700;">Rock of Ages<em style="display:block;color:var(--gold-light);font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:400;">Christian School</em></span>
+            </a>
+            <p>Raising a generation grounded in faith, equipped with knowledge, and guided by love.</p>
+          </div>
+          <div class="roa-footer-col">
+            <h5>Quick Links</h5>
+            <ul>
+              <li><a href="index.html">Home</a></li>
+              <li><a href="about.html">About</a></li>
+              <li><a href="academics.html">Academics</a></li>
+              <li><a href="admissions.html">Admissions</a></li>
+            </ul>
+          </div>
+          <div class="roa-footer-col">
+            <h5>Resources</h5>
+            <ul>
+              <li><a href="news.html">News & Blog</a></li>
+              <li><a href="gallery.html">Gallery</a></li>
+              <li><a href="contact.html">Contact</a></li>
+            </ul>
+          </div>
+          <div class="roa-footer-col">
+            <h5>Connect</h5>
+            <ul>
+              <li>Facebook</li>
+              <li>Instagram</li>
+              <li>WhatsApp</li>
+              <li>YouTube</li>
+            </ul>
+          </div>
+        </div>
+        <div class="roa-footer-bottom">
+          <div>© 2026 Rock of Ages School. All rights reserved.</div>
+          <div>Built with <span>♥</span> — <em style="font-style:normal;color:rgba(255,255,255,0.4);">Abuja, Nigeria</em></div>
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

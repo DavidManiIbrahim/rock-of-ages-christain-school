@@ -1,9 +1,5 @@
-// App helpers: auth, UI wiring, basic CRUD integration with assets/db.js
-(async function(){
-  // wait for DB to be ready
-  await openDB();
-  await ensureDefaultUsers();
-})();
+// App helpers: auth, UI wiring, and API integration with Express/Prisma backend
+window.dbReady = Promise.resolve();
 
 function logout(){
   localStorage.removeItem('roa_currentUser');
@@ -14,18 +10,46 @@ async function loginHandler(e){
   e && e.preventDefault();
   const user = document.getElementById('login-username').value.trim();
   const pass = document.getElementById('login-password').value;
-  const u = await getUser(user);
   const el = document.getElementById('login-error');
-  if(!u || u.password !== pass){
+  try {
+    const u = await loginUser({ username: user, password: pass });
+    localStorage.setItem('roa_currentUser', JSON.stringify({ username: u.username, role: u.role, name: u.name }));
+    if(u.role === 'admin') location.href = 'admin_dashboard.html';
+    else if(u.role === 'teacher') location.href = 'teacher_dashboard.html';
+    else if(u.role === 'bursar') location.href = 'bursar_portal.html';
+    else location.href = 'website.html';
+  } catch (error) {
     if(el) el.textContent = 'Invalid credentials';
-    return;
   }
-  localStorage.setItem('roa_currentUser', JSON.stringify({username:u.username,role:u.role,name:u.name}));
-  // redirect by role
-  if(u.role === 'admin') location.href = 'admin_dashboard.html';
-  else if(u.role === 'teacher') location.href = 'teacher_dashboard.html';
-  else if(u.role === 'bursar') location.href = 'bursar_portal.html';
-  else location.href = 'website.html';
+}
+
+async function signupHandler(e){
+  e && e.preventDefault();
+  const username = document.getElementById('signup-username').value.trim();
+  const password = document.getElementById('signup-password').value;
+  const name = document.getElementById('signup-name').value.trim();
+  const role = document.getElementById('signup-role').value;
+  const errorEl = document.getElementById('signup-error');
+  const successEl = document.getElementById('signup-success');
+  if(errorEl) errorEl.textContent = '';
+  if(successEl) successEl.style.display = 'none';
+  try {
+    await registerUser({ username, password, name, role });
+    if(successEl){
+      successEl.textContent = 'Account created successfully. Please sign in.';
+      successEl.style.display = 'block';
+    }
+    showAuthPanel('login');
+  } catch (error) {
+    if(errorEl) errorEl.textContent = error.message || 'Could not create account';
+  }
+}
+
+function showAuthPanel(panel = 'login'){
+  const loginPanel = document.getElementById('auth-panel-login');
+  const signupPanel = document.getElementById('auth-panel-signup');
+  if(loginPanel) loginPanel.style.display = panel === 'login' ? 'block' : 'none';
+  if(signupPanel) signupPanel.style.display = panel === 'signup' ? 'block' : 'none';
 }
 
 function requireRole(role){
@@ -55,6 +79,25 @@ function show(id, el){
   if(el) el.classList.add('active');
   const title = document.getElementById('bur-title');
   if(title) title.textContent = id.charAt(0).toUpperCase()+id.slice(1);
+}
+
+// Simple animated counters for hero stats
+function animateCounters(duration = 1400){
+  const els = document.querySelectorAll('.roa-hero-stats .num');
+  if(!els.length) return;
+  els.forEach(el => {
+    const target = Number(el.getAttribute('data-target')) || Number(String(el.textContent).replace(/[^0-9.-]/g,'')) || 0;
+    const suffix = el.getAttribute('data-suffix') || (String(el.textContent).match(/[^0-9.,]+$/)?.[0] || '');
+    el.textContent = '0' + (suffix || '');
+    const start = performance.now();
+    function step(now){
+      const t = Math.min((now - start) / duration, 1);
+      const value = Math.round(t * target);
+      el.textContent = value + (suffix || '');
+      if(t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
 }
 
 // Payment recording used in bursar modal
@@ -254,6 +297,13 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   // wire login form
   const lf = document.getElementById('login-form');
   if(lf) lf.addEventListener('submit', loginHandler);
+  const sf = document.getElementById('signup-form');
+  if(sf) sf.addEventListener('submit', signupHandler);
+  const showSignup = document.getElementById('show-signup');
+  if(showSignup) showSignup.addEventListener('click', (ev)=>{ ev.preventDefault(); showAuthPanel('signup'); });
+  const showLogin = document.getElementById('show-login');
+  if(showLogin) showLogin.addEventListener('click', (ev)=>{ ev.preventDefault(); showAuthPanel('login'); });
+  showAuthPanel(document.getElementById('signup-form') ? 'login' : 'login');
 
   // secure dashboards: if on dashboard pages, require role
   if(location.pathname.endsWith('admin_dashboard.html')){
@@ -271,4 +321,6 @@ document.addEventListener('DOMContentLoaded', async ()=>{
     await refreshPayments();
     await refreshOutstanding();
   }
+  // run homepage counters if present
+  if(document.querySelector('.roa-hero-stats')) animateCounters();
 });
