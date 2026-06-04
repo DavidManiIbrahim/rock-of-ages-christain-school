@@ -1,0 +1,3074 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Teacher Dashboard — Rock of Ages Christian School</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/tabler-icons.min.css"
+    />
+    <link rel="stylesheet" href="assets/styles.css">
+    <script src="assets/db.js"></script>
+    <script src="assets/app.js" defer></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --navy: #0a1f44;
+        --navy2: #122850;
+        --gold: #c8972a;
+        --gold-lt: #f0c85a;
+        --sidebar-w: 200px;
+        /* light theme tokens */
+        --color-background-primary: #ffffff;
+        --color-background-secondary: #f5f4f0;
+        --color-background-tertiary: #edecea;
+        --color-text-primary: #1a1a18;
+        --color-text-secondary: #6b6b67;
+        --color-text-tertiary: #9d9d99;
+        --color-text-success: #27500a;
+        --color-text-danger: #791f1f;
+        --color-border-tertiary: #e2e0da;
+        --color-border-secondary: #ccc9c2;
+        --border-radius-md: 6px;
+        --border-radius-lg: 8px;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --color-background-primary: #1c1c1a;
+          --color-background-secondary: #232320;
+          --color-background-tertiary: #191917;
+          --color-text-primary: #f0ede8;
+          --color-text-secondary: #a0a09c;
+          --color-text-tertiary: #6a6a66;
+          --color-text-success: #7ec948;
+          --color-text-danger: #e57373;
+          --color-border-tertiary: #2e2e2b;
+          --color-border-secondary: #3a3a36;
+        }
+        .pill-green {
+          background: #1e3a0a !important;
+          color: #7ec948 !important;
+        }
+        .pill-amber {
+          background: #3a2200 !important;
+          color: #f5b94a !important;
+        }
+        .pill-red {
+          background: #3a0c0c !important;
+          color: #e57373 !important;
+        }
+        .pill-blue {
+          background: #0a1e3a !important;
+          color: #5ba0e0 !important;
+        }
+        .pill-gray {
+          background: #2a2a26 !important;
+          color: #a0a09c !important;
+        }
+        .pill-purple {
+          background: #1e1a3a !important;
+          color: #9b8ee0 !important;
+        }
+      }
+                <tbody id="recent-activity-tbody">
+                  <!-- recent activity will render here from DB -->
+                </tbody>
+      .adm-side {
+        width: var(--sidebar-w);
+        background: var(--navy);
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+      }
+      .adm-logo {
+        padding: 18px 16px 14px;
+        border-bottom: 0.5px solid rgba(255, 255, 255, 0.08);
+      }
+      .adm-logo-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .adm-cross {
+        width: 22px;
+        height: 22px;
+        position: relative;
+        flex-shrink: 0;
+      }
+      .adm-cross::before,
+      .adm-cross::after {
+        content: "";
+        position: absolute;
+        background: var(--gold);
+        border-radius: 2px;
+      }
+      .adm-cross::before {
+        width: 5px;
+        height: 22px;
+        left: 8.5px;
+        top: 0;
+      }
+      .adm-cross::after {
+        width: 22px;
+        height: 5px;
+        left: 0;
+        top: 8.5px;
+      }
+      .adm-logo-text {
+        color: #fff;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 1.3;
+      }
+      .adm-logo-text span {
+        display: block;
+        color: rgba(255, 255, 255, 0.45);
+        font-size: 10px;
+        font-weight: 400;
+      }
+      .adm-nav {
+        flex: 1;
+        padding: 10px 0;
+        overflow-y: auto;
+      }
+      .adm-nav-section {
+        padding: 14px 14px 4px;
+        font-size: 9px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.3);
+        font-weight: 500;
+      }
+      .adm-nav a {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 14px;
+        color: rgba(255, 255, 255, 0.6);
+        text-decoration: none;
+        font-size: 12px;
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          color 0.15s;
+      }
+      .adm-nav a:hover {
+        background: rgba(255, 255, 255, 0.07);
+        color: rgba(255, 255, 255, 0.9);
+      }
+      .adm-nav a.active {
+        background: rgba(200, 151, 42, 0.18);
+        color: var(--gold-lt);
+      }
+      .adm-nav a i {
+        font-size: 15px;
+        width: 16px;
+        flex-shrink: 0;
+      }
+      .adm-user {
+        padding: 12px 14px;
+        border-top: 0.5px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .adm-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: rgba(200, 151, 42, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--gold-lt);
+        flex-shrink: 0;
+      }
+      .adm-user-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .adm-user-info p {
+        font-size: 11px;
+        color: #fff;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .adm-user-info span {
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.4);
+      }
+
+      /* ── MAIN ─────────────────────────────────── */
+      .adm-main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .adm-topbar {
+        background: var(--color-background-primary);
+        border-bottom: 0.5px solid var(--color-border-tertiary);
+        padding: 0 20px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      .adm-topbar h1 {
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--color-text-primary);
+      }
+      .adm-topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .adm-search {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--color-background-secondary);
+        border: 0.5px solid var(--color-border-tertiary);
+        border-radius: var(--border-radius-md);
+        padding: 0 10px;
+        height: 30px;
+      }
+      .adm-search input {
+        border: none;
+        background: transparent;
+        outline: none;
+        font-size: 12px;
+        color: var(--color-text-primary);
+        width: 140px;
+      }
+      .adm-search input::placeholder {
+        color: var(--color-text-tertiary);
+      }
+      .adm-search i {
+        font-size: 13px;
+        color: var(--color-text-tertiary);
+      }
+      .adm-icon-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: var(--border-radius-md);
+        border: 0.5px solid var(--color-border-tertiary);
+        background: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--color-text-secondary);
+      }
+      .adm-icon-btn:hover {
+        background: var(--color-background-secondary);
+      }
+      .adm-icon-btn i {
+        font-size: 15px;
+      }
+      .notif-dot {
+        position: relative;
+      }
+      .notif-dot::after {
+        content: "";
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #e24b4a;
+        border: 1.5px solid var(--color-background-primary);
+      }
+
+      /* ── BODY ─────────────────────────────────── */
+      .adm-body {
+        flex: 1;
+        padding: 20px;
+        overflow: auto;
+      }
+      .adm-panel {
+        display: none;
+      }
+      .adm-panel.active {
+        display: block;
+      }
+
+      /* ── METRIC CARDS ─────────────────────────── */
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+      .metric-card {
+        background: var(--color-background-secondary);
+        border-radius: var(--border-radius-md);
+        padding: 14px;
+      }
+      .metric-card .mc-label {
+        font-size: 11px;
+        color: var(--color-text-secondary);
+        margin-bottom: 6px;
+      }
+      .metric-card .mc-val {
+        font-size: 22px;
+        font-weight: 500;
+        color: var(--color-text-primary);
+        line-height: 1;
+      }
+      .metric-card .mc-sub {
+        font-size: 11px;
+        margin-top: 4px;
+      }
+      .mc-up {
+        color: var(--color-text-success);
+      }
+      .mc-down {
+        color: var(--color-text-danger);
+      }
+
+      /* ── CARDS ─────────────────────────────────── */
+      .card {
+        background: var(--color-background-primary);
+        border: 0.5px solid var(--color-border-tertiary);
+        border-radius: var(--border-radius-lg);
+        padding: 16px;
+      }
+      .card-title {
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .card-title span {
+        color: var(--color-text-secondary);
+        font-size: 11px;
+        font-weight: 400;
+        cursor: pointer;
+      }
+
+      /* ── LAYOUT HELPERS ─────────────────────────── */
+      .two-col {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .three-col {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      /* ── TABLE ─────────────────────────────────── */
+      .adm-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+        table-layout: fixed;
+      }
+      .adm-table th {
+        text-align: left;
+        padding: 6px 10px;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-text-secondary);
+        border-bottom: 0.5px solid var(--color-border-tertiary);
+        font-weight: 500;
+      }
+      .adm-table td {
+        padding: 9px 10px;
+        border-bottom: 0.5px solid var(--color-border-tertiary);
+        color: var(--color-text-primary);
+        vertical-align: middle;
+      }
+      .adm-table tr:last-child td {
+        border: none;
+      }
+      .adm-table tr:hover td {
+        background: var(--color-background-secondary);
+      }
+
+      /* ── PILLS & AVATARS ─────────────────────────── */
+      .pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 500;
+      }
+      .pill-green {
+        background: #eaf3de;
+        color: #27500a;
+      }
+      .pill-amber {
+        background: #faeeda;
+        color: #633806;
+      }
+      .pill-red {
+        background: #fcebeb;
+        color: #791f1f;
+      }
+      .pill-blue {
+        background: #e6f1fb;
+        color: #0c447c;
+      }
+      .pill-gray {
+        background: #f1efe8;
+        color: #444441;
+      }
+      .pill-purple {
+        background: #eeedfe;
+        color: #3c3489;
+      }
+      .ava {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 500;
+        flex-shrink: 0;
+      }
+      .ava-blue {
+        background: #e6f1fb;
+        color: #0c447c;
+      }
+      .ava-teal {
+        background: #e1f5ee;
+        color: #085041;
+      }
+      .ava-amber {
+        background: #faeeda;
+        color: #633806;
+      }
+      .ava-purple {
+        background: #eeedfe;
+        color: #3c3489;
+      }
+      .ava-coral {
+        background: #faece7;
+        color: #712b13;
+      }
+      .ava-green {
+        background: #eaf3de;
+        color: #27500a;
+      }
+      .td-flex {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* ── CHART ─────────────────────────────────── */
+      .chart-wrap {
+        position: relative;
+        width: 100%;
+      }
+
+      /* ── ACTION BAR ─────────────────────────────── */
+      .action-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+        gap: 10px;
+      }
+      .action-bar-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .adm-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 12px;
+        border-radius: var(--border-radius-md);
+        border: 0.5px solid var(--color-border-secondary);
+        background: transparent;
+        cursor: pointer;
+        font-size: 12px;
+        color: var(--color-text-primary);
+        font-family: inherit;
+        transition: background 0.15s;
+      }
+      .adm-btn:hover {
+        background: var(--color-background-secondary);
+      }
+      .adm-btn-primary {
+        background: #0a1f44;
+        color: #fff;
+        border-color: #0a1f44;
+      }
+      .adm-btn-primary:hover {
+        background: #122850;
+        color: #fff;
+      }
+      .adm-btn i {
+        font-size: 13px;
+      }
+      .adm-filter select {
+        height: 30px;
+        padding: 0 8px;
+        font-size: 12px;
+        border-radius: var(--border-radius-md);
+        border: 0.5px solid var(--color-border-tertiary);
+        background: var(--color-background-secondary);
+        color: var(--color-text-primary);
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      /* ── PROGRESS BARS ─────────────────────────── */
+      .prog-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .prog-label {
+        width: 110px;
+        font-size: 11px;
+        color: var(--color-text-secondary);
+        flex-shrink: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .prog-bar-wrap {
+        flex: 1;
+        height: 6px;
+        background: var(--color-background-secondary);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .prog-bar {
+        height: 100%;
+        border-radius: 3px;
+      }
+      .prog-val {
+        width: 32px;
+        text-align: right;
+        font-size: 11px;
+        color: var(--color-text-primary);
+        font-weight: 500;
+      }
+
+      /* ── ATTENDANCE GRID ─────────────────────────── */
+      .att-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+      }
+      .att-cell {
+        aspect-ratio: 1;
+        border-radius: 3px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 9px;
+        font-weight: 500;
+      }
+      .att-hdr {
+        font-size: 9px;
+        color: var(--color-text-tertiary);
+        text-align: center;
+        padding-bottom: 2px;
+      }
+      .att-p {
+        background: #eaf3de;
+        color: #27500a;
+      }
+      .att-a {
+        background: #fcebeb;
+        color: #791f1f;
+      }
+      .att-l {
+        background: #faeeda;
+        color: #633806;
+      }
+      .att-h {
+        background: var(--color-background-secondary);
+        color: var(--color-text-tertiary);
+      }
+
+      /* ── LEGEND ─────────────────────────────────── */
+      .legend-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        justify-content: center;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+      }
+      .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+
+      /* ── EVENTS ─────────────────────────────────── */
+      .event-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .event-item {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+      }
+      .event-date-box {
+        width: 40px;
+        flex-shrink: 0;
+        text-align: center;
+        background: var(--navy);
+        border-radius: var(--border-radius-md);
+        padding: 5px 0;
+      }
+      .event-date-box .ed-day {
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--gold-lt);
+        line-height: 1;
+      }
+      .event-date-box .ed-mo {
+        font-size: 9px;
+        color: rgba(255, 255, 255, 0.5);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .event-info h4 {
+        font-size: 12px;
+        font-weight: 500;
+        margin-bottom: 2px;
+      }
+      .event-info p {
+        font-size: 11px;
+        color: var(--color-text-secondary);
+      }
+
+      /* ── TIMETABLE ─────────────────────────────── */
+      .timetable {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+      .timetable th {
+        padding: 7px 10px;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-text-secondary);
+        border-bottom: 0.5px solid var(--color-border-tertiary);
+        font-weight: 500;
+        text-align: center;
+        background: var(--color-background-secondary);
+      }
+      .timetable th:first-child {
+        text-align: left;
+        width: 70px;
+      }
+      .timetable td {
+        padding: 8px 10px;
+        border: 0.5px solid var(--color-border-tertiary);
+        font-size: 11px;
+        text-align: center;
+        vertical-align: middle;
+        color: var(--color-text-primary);
+      }
+      .timetable td:first-child {
+        font-size: 10px;
+        color: var(--color-text-secondary);
+        text-align: left;
+        font-weight: 500;
+        background: var(--color-background-secondary);
+      }
+      .tt-lesson {
+        border-radius: 4px;
+        padding: 5px 6px;
+        line-height: 1.35;
+        font-size: 11px;
+        font-weight: 500;
+      }
+      .tt-math {
+        background: #e6f1fb;
+        color: #0c447c;
+      }
+      .tt-eng {
+        background: #eaf3de;
+        color: #27500a;
+      }
+      .tt-sci {
+        background: #eeedfe;
+        color: #3c3489;
+      }
+      .tt-crs {
+        background: #faeeda;
+        color: #633806;
+      }
+      .tt-free {
+        background: var(--color-background-secondary);
+        color: var(--color-text-tertiary);
+        font-weight: 400;
+      }
+      .tt-today {
+        background: rgba(200, 151, 42, 0.08);
+      }
+
+      /* ── GRADE INPUT ─────────────────────────────── */
+      .grade-input {
+        width: 52px;
+        height: 26px;
+        padding: 0 6px;
+        border: 0.5px solid var(--color-border-tertiary);
+        border-radius: 4px;
+        background: var(--color-background-secondary);
+        color: var(--color-text-primary);
+        font-family: inherit;
+        font-size: 12px;
+        text-align: center;
+      }
+      .grade-input:focus {
+        outline: none;
+        border-color: #185fa5;
+      }
+
+      /* ── ASSIGNMENT CARD ─────────────────────────── */
+      .asn-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .asn-item {
+        border: 0.5px solid var(--color-border-tertiary);
+        border-radius: var(--border-radius-md);
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: var(--color-background-primary);
+      }
+      .asn-left {
+        flex: 1;
+        min-width: 0;
+      }
+      .asn-title {
+        font-size: 12px;
+        font-weight: 500;
+        margin-bottom: 2px;
+      }
+      .asn-meta {
+        font-size: 11px;
+        color: var(--color-text-secondary);
+      }
+      .asn-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      /* ── MY CLASSES GRID ─────────────────────────── */
+      .class-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .class-card {
+        background: var(--color-background-primary);
+        border: 0.5px solid var(--color-border-tertiary);
+        border-radius: var(--border-radius-lg);
+        padding: 14px;
+        cursor: pointer;
+        transition: border-color 0.15s;
+      }
+      .class-card:hover {
+        border-color: #185fa5;
+      }
+      .cc-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+      .cc-name {
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .cc-subject {
+        font-size: 11px;
+        color: var(--color-text-secondary);
+        margin-bottom: 8px;
+      }
+      .cc-stats {
+        display: flex;
+        gap: 12px;
+        font-size: 11px;
+        color: var(--color-text-secondary);
+      }
+      .cc-stats strong {
+        color: var(--color-text-primary);
+      }
+
+      /* ── NOTICE BOARD ─────────────────────────────── */
+      .notice-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .notice-item {
+        border-left: 3px solid var(--gold);
+        padding: 8px 12px;
+        background: var(--color-background-secondary);
+        border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
+      }
+      .notice-title {
+        font-size: 12px;
+        font-weight: 500;
+        margin-bottom: 2px;
+      }
+      .notice-meta {
+        font-size: 11px;
+        color: var(--color-text-secondary);
+      }
+
+      /* ── SCORE BADGE ─────────────────────────────── */
+      .score-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 20px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 600;
+      }
+      .sb-a {
+        background: #eaf3de;
+        color: #27500a;
+      }
+      .sb-b {
+        background: #e6f1fb;
+        color: #0c447c;
+      }
+      .sb-c {
+        background: #faeeda;
+        color: #633806;
+      }
+      .sb-f {
+        background: #fcebeb;
+        color: #791f1f;
+      }
+
+      /* ── TODAY SCHEDULE ─────────────────────────────── */
+      .today-sched {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .sched-item {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 8px 10px;
+        border-radius: var(--border-radius-md);
+        background: var(--color-background-secondary);
+      }
+      .sched-time {
+        font-size: 10px;
+        color: var(--color-text-tertiary);
+        width: 50px;
+        flex-shrink: 0;
+        padding-top: 1px;
+      }
+      .sched-body {
+        flex: 1;
+      }
+      .sched-name {
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .sched-loc {
+        font-size: 11px;
+        color: var(--color-text-secondary);
+      }
+      .sched-now {
+        background: rgba(200, 151, 42, 0.1);
+        border: 0.5px solid rgba(200, 151, 42, 0.3);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="adm">
+      <!-- ── SIDEBAR ── -->
+      <aside class="adm-side">
+        <div class="adm-logo">
+          <div class="adm-logo-row">
+            <div class="adm-cross" aria-hidden="true"></div>
+            <div class="adm-logo-text">
+              Rock of Ages<span>Teacher Portal</span>
+            </div>
+          </div>
+        </div>
+        <nav class="adm-nav">
+          <div class="adm-nav-section">Overview</div>
+          <a class="active" onclick="showPanel('dashboard', this)" href="#"
+            ><i class="ti ti-layout-dashboard"></i>Dashboard</a
+          >
+          <div class="adm-nav-section">Teaching</div>
+          <a onclick="showPanel('classes', this)" href="#"
+            ><i class="ti ti-school"></i>My Classes</a
+          >
+          <a onclick="showPanel('attendance', this)" href="#"
+            ><i class="ti ti-calendar-check"></i>Attendance</a
+          >
+          <a onclick="showPanel('gradebook', this)" href="#"
+            ><i class="ti ti-notebook"></i>Gradebook</a
+          >
+          <a onclick="showPanel('assignments', this)" href="#"
+            ><i class="ti ti-clipboard-text"></i>Assignments</a
+          >
+          <a onclick="showPanel('timetable', this)" href="#"
+            ><i class="ti ti-clock"></i>Timetable</a
+          >
+          <div class="adm-nav-section">Communication</div>
+          <a onclick="showPanel('messages', this)" href="#"
+            ><i class="ti ti-message-circle"></i>Messages</a
+          >
+          <a onclick="showPanel('reports', this)" href="#"
+            ><i class="ti ti-report"></i>Reports</a
+          >
+        </nav>
+        <div class="adm-user">
+          <div class="adm-avatar">NO</div>
+          <div class="adm-user-info">
+            <p>Mrs. Ngozi Okorie</p>
+            <span>English & Literature</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ── MAIN ── -->
+      <div class="adm-main">
+        <div class="adm-topbar">
+          <h1 id="panel-title">Dashboard</h1>
+          <div class="adm-topbar-right">
+            <div class="adm-search">
+              <i class="ti ti-search"></i>
+              <input type="text" placeholder="Search students…" />
+            </div>
+            <button class="adm-icon-btn notif-dot" aria-label="Notifications">
+              <i class="ti ti-bell"></i>
+            </button>
+            <button class="adm-icon-btn" aria-label="Settings">
+              <i class="ti ti-settings"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="adm-body">
+          <!-- ══ DASHBOARD ══ -->
+          <div class="adm-panel active" id="panel-dashboard">
+            <div class="metrics-grid">
+              <div class="metric-card">
+                <div class="mc-label">My students</div>
+                <div class="mc-val">143</div>
+                <div class="mc-sub" style="color: var(--color-text-tertiary)">
+                  Across 4 classes
+                </div>
+              </div>
+              <div class="metric-card">
+                <div class="mc-label">Avg. attendance</div>
+                <div class="mc-val">89%</div>
+                <div class="mc-sub mc-down">
+                  <i class="ti ti-arrow-down" style="font-size: 10px"></i> 2% vs
+                  last week
+                </div>
+              </div>
+              <div class="metric-card">
+                <div class="mc-label">Pending to mark</div>
+                <div class="mc-val">3</div>
+                <div class="mc-sub mc-down">Assignments due</div>
+              </div>
+              <div class="metric-card">
+                <div class="mc-label">Top class avg</div>
+                <div class="mc-val">82%</div>
+                <div class="mc-sub mc-up">SS 2A · English</div>
+              </div>
+            </div>
+
+            <div class="two-col" style="margin-bottom: 12px">
+              <!-- Today's schedule -->
+              <div class="card">
+                <div class="card-title">
+                  Today's schedule — Thursday, 4 Jun <span>Full timetable</span>
+                </div>
+                <div class="today-sched">
+                  <div class="sched-item">
+                    <div class="sched-time">7:45 AM</div>
+                    <div class="sched-body">
+                      <div class="sched-name">Morning Assembly</div>
+                      <div class="sched-loc">Assembly Hall</div>
+                    </div>
+                    <span class="pill pill-gray">Done</span>
+                  </div>
+                  <div class="sched-item sched-now">
+                    <div class="sched-time">8:30 AM</div>
+                    <div class="sched-body">
+                      <div class="sched-name">English Language — JSS 2A</div>
+                      <div class="sched-loc">Room 14 · Period 1</div>
+                    </div>
+                    <span class="pill pill-amber">Now</span>
+                  </div>
+                  <div class="sched-item">
+                    <div class="sched-time">9:20 AM</div>
+                    <div class="sched-body">
+                      <div class="sched-name">
+                        Literature in English — SS 1B
+                      </div>
+                      <div class="sched-loc">Room 22 · Period 2</div>
+                    </div>
+                    <span class="pill pill-blue">Next</span>
+                  </div>
+                  <div class="sched-item">
+                    <div class="sched-time">10:10 AM</div>
+                    <div class="sched-body">
+                      <div class="sched-name">English Language — SS 2A</div>
+                      <div class="sched-loc">Room 19 · Period 3</div>
+                    </div>
+                    <span class="pill pill-gray">—</span>
+                  </div>
+                  <div class="sched-item">
+                    <div class="sched-time">11:00 AM</div>
+                    <div class="sched-body">
+                      <div class="sched-name">Break</div>
+                      <div class="sched-loc">—</div>
+                    </div>
+                    <span class="pill pill-gray">—</span>
+                  </div>
+                  <div class="sched-item">
+                    <div class="sched-time">11:30 AM</div>
+                    <div class="sched-body">
+                      <div class="sched-name">
+                        Literature in English — SS 2A
+                      </div>
+                      <div class="sched-loc">Room 19 · Period 4</div>
+                    </div>
+                    <span class="pill pill-gray">—</span>
+                  </div>
+                  <div class="sched-item">
+                    <div class="sched-time">12:20 PM</div>
+                    <div class="sched-body">
+                      <div class="sched-name">Free period / Marking time</div>
+                      <div class="sched-loc">Staff room</div>
+                    </div>
+                    <span class="pill pill-gray">—</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 12px">
+                <!-- Notice board -->
+                <div class="card">
+                  <div class="card-title">Notice board</div>
+                  <div class="notice-list">
+                    <div class="notice-item">
+                      <div class="notice-title">End of term exams — 22 Jul</div>
+                      <div class="notice-meta">
+                        Exam timetable published. Syllabi review due 14 Jun.
+                      </div>
+                    </div>
+                    <div class="notice-item">
+                      <div class="notice-title">PTA Meeting — 25 Jun</div>
+                      <div class="notice-meta">
+                        Submit class progress summaries to VP by 20 Jun.
+                      </div>
+                    </div>
+                    <div class="notice-item">
+                      <div class="notice-title">Prize-giving nominations</div>
+                      <div class="notice-meta">
+                        Submit Best in English nomination by 10 Jul.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Upcoming events -->
+                <div class="card">
+                  <div class="card-title">Upcoming events</div>
+                  <div class="event-list">
+                    <div class="event-item">
+                      <div class="event-date-box">
+                        <div class="ed-day">14</div>
+                        <div class="ed-mo">Jul</div>
+                      </div>
+                      <div class="event-info">
+                        <h4>Inter-House Praise Night</h4>
+                        <p>School Hall · 6:00 PM</p>
+                      </div>
+                    </div>
+                    <div class="event-item">
+                      <div class="event-date-box">
+                        <div class="ed-day">22</div>
+                        <div class="ed-mo">Jul</div>
+                      </div>
+                      <div class="event-info">
+                        <h4>End of Term Exams Begin</h4>
+                        <p>All classes · 8:00 AM</p>
+                      </div>
+                    </div>
+                    <div class="event-item">
+                      <div class="event-date-box">
+                        <div class="ed-day">02</div>
+                        <div class="ed-mo">Aug</div>
+                      </div>
+                      <div class="event-info">
+                        <h4>Annual Prize-Giving Day</h4>
+                        <p>Assembly Hall · 10:00 AM</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent activity -->
+            <div class="card">
+              <div class="card-title">Recent activity</div>
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th style="width: 32%">Student</th>
+                    <th>Class</th>
+                    <th>Activity</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-blue">AO</div>
+                        Adaeze Okonkwo
+                      </div>
+                    </td>
+                    <td>JSS 2A</td>
+                    <td>Assignment submitted — Comprehension</td>
+                    <td>3 Jun</td>
+                    <td><span class="pill pill-amber">To mark</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-teal">HI</div>
+                        Hope Igwe
+                      </div>
+                    </td>
+                    <td>SS 2A</td>
+                    <td>Mid-term test grade recorded</td>
+                    <td>2 Jun</td>
+                    <td><span class="pill pill-green">Done</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-coral">DM</div>
+                        Daniel Musa
+                      </div>
+                    </td>
+                    <td>SS 2A</td>
+                    <td>Marked absent — not in class</td>
+                    <td>4 Jun</td>
+                    <td><span class="pill pill-red">Absent</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-purple">KA</div>
+                        Kingsley Abubakar
+                      </div>
+                    </td>
+                    <td>SS 1B</td>
+                    <td>Essay submitted — late</td>
+                    <td>1 Jun</td>
+                    <td><span class="pill pill-amber">To mark</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-amber">FE</div>
+                        Favour Eze
+                      </div>
+                    </td>
+                    <td>SS 2A</td>
+                    <td>Mid-term test grade recorded</td>
+                    <td>2 Jun</td>
+                    <td><span class="pill pill-green">Done</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ══ MY CLASSES ══ -->
+          <div class="adm-panel" id="panel-classes">
+            <div class="class-cards">
+              <div class="class-card">
+                <div class="cc-top">
+                  <span class="cc-name">JSS 2A</span
+                  ><span class="pill pill-blue">English Language</span>
+                </div>
+                <div class="cc-subject">Form teacher · Room 14</div>
+                <div class="cc-stats">
+                  <span><strong>36</strong> students</span
+                  ><span><strong>88%</strong> attendance</span
+                  ><span><strong>74%</strong> class avg</span>
+                </div>
+              </div>
+              <div class="class-card">
+                <div class="cc-top">
+                  <span class="cc-name">SS 1B</span
+                  ><span class="pill pill-purple">Literature</span>
+                </div>
+                <div class="cc-subject">Subject teacher · Room 22</div>
+                <div class="cc-stats">
+                  <span><strong>34</strong> students</span
+                  ><span><strong>91%</strong> attendance</span
+                  ><span><strong>78%</strong> class avg</span>
+                </div>
+              </div>
+              <div class="class-card">
+                <div class="cc-top">
+                  <span class="cc-name">SS 2A</span
+                  ><span class="pill pill-blue">English Language</span>
+                </div>
+                <div class="cc-subject">Subject teacher · Room 19</div>
+                <div class="cc-stats">
+                  <span><strong>38</strong> students</span
+                  ><span><strong>93%</strong> attendance</span
+                  ><span><strong>82%</strong> class avg</span>
+                </div>
+              </div>
+              <div class="class-card">
+                <div class="cc-top">
+                  <span class="cc-name">SS 2A</span
+                  ><span class="pill pill-purple">Literature</span>
+                </div>
+                <div class="cc-subject">Subject teacher · Room 19</div>
+                <div class="cc-stats">
+                  <span><strong>38</strong> students</span
+                  ><span><strong>93%</strong> attendance</span
+                  ><span><strong>79%</strong> class avg</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div class="card">
+                <div class="card-title">
+                  Student list — JSS 2A <span>Change class ▾</span>
+                </div>
+                <table class="adm-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 36%">Student</th>
+                      <th>ID</th>
+                      <th>Attendance</th>
+                      <th>Avg score</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <div class="td-flex">
+                          <div class="ava ava-blue">AO</div>
+                          Adaeze Okonkwo
+                        </div>
+                      </td>
+                      <td style="color: var(--color-text-secondary)">
+                        ROA/2024/001
+                      </td>
+                      <td>95%</td>
+                      <td><span class="score-badge sb-a">A</span></td>
+                      <td><span class="pill pill-green">Active</span></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="td-flex">
+                          <div class="ava ava-teal">BI</div>
+                          Bright Ibrahim
+                        </div>
+                      </td>
+                      <td style="color: var(--color-text-secondary)">
+                        ROA/2024/011
+                      </td>
+                      <td>82%</td>
+                      <td><span class="score-badge sb-b">B</span></td>
+                      <td><span class="pill pill-green">Active</span></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="td-flex">
+                          <div class="ava ava-amber">CN</div>
+                          Chisom Nwosu
+                        </div>
+                      </td>
+                      <td style="color: var(--color-text-secondary)">
+                        ROA/2024/019
+                      </td>
+                      <td>78%</td>
+                      <td><span class="score-badge sb-c">C</span></td>
+                      <td><span class="pill pill-green">Active</span></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="td-flex">
+                          <div class="ava ava-purple">EY</div>
+                          Emeka Yusuf
+                        </div>
+                      </td>
+                      <td style="color: var(--color-text-secondary)">
+                        ROA/2024/025
+                      </td>
+                      <td>90%</td>
+                      <td><span class="score-badge sb-a">A</span></td>
+                      <td><span class="pill pill-green">Active</span></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="td-flex">
+                          <div class="ava ava-coral">FA</div>
+                          Funmi Adeyemi
+                        </div>
+                      </td>
+                      <td style="color: var(--color-text-secondary)">
+                        ROA/2024/033
+                      </td>
+                      <td>65%</td>
+                      <td><span class="score-badge sb-c">C</span></td>
+                      <td><span class="pill pill-amber">At risk</span></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="td-flex">
+                          <div class="ava ava-green">GO</div>
+                          Grace Onyekwere
+                        </div>
+                      </td>
+                      <td style="color: var(--color-text-secondary)">
+                        ROA/2024/040
+                      </td>
+                      <td>88%</td>
+                      <td><span class="score-badge sb-b">B</span></td>
+                      <td><span class="pill pill-green">Active</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="card">
+                <div class="card-title">Class performance by topic</div>
+                <div>
+                  <div class="prog-row">
+                    <div class="prog-label">Comprehension</div>
+                    <div class="prog-bar-wrap">
+                      <div
+                        class="prog-bar"
+                        style="width: 82%; background: #639922"
+                      ></div>
+                    </div>
+                    <div class="prog-val">82%</div>
+                  </div>
+                  <div class="prog-row">
+                    <div class="prog-label">Essay writing</div>
+                    <div class="prog-bar-wrap">
+                      <div
+                        class="prog-bar"
+                        style="width: 70%; background: #ef9f27"
+                      ></div>
+                    </div>
+                    <div class="prog-val">70%</div>
+                  </div>
+                  <div class="prog-row">
+                    <div class="prog-label">Grammar</div>
+                    <div class="prog-bar-wrap">
+                      <div
+                        class="prog-bar"
+                        style="width: 75%; background: #ef9f27"
+                      ></div>
+                    </div>
+                    <div class="prog-val">75%</div>
+                  </div>
+                  <div class="prog-row">
+                    <div class="prog-label">Oral English</div>
+                    <div class="prog-bar-wrap">
+                      <div
+                        class="prog-bar"
+                        style="width: 88%; background: #639922"
+                      ></div>
+                    </div>
+                    <div class="prog-val">88%</div>
+                  </div>
+                  <div class="prog-row">
+                    <div class="prog-label">Summary writing</div>
+                    <div class="prog-bar-wrap">
+                      <div
+                        class="prog-bar"
+                        style="width: 55%; background: #e24b4a"
+                      ></div>
+                    </div>
+                    <div class="prog-val">55%</div>
+                  </div>
+                  <div class="prog-row">
+                    <div class="prog-label">Dictation</div>
+                    <div class="prog-bar-wrap">
+                      <div
+                        class="prog-bar"
+                        style="width: 92%; background: #639922"
+                      ></div>
+                    </div>
+                    <div class="prog-val">92%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══ ATTENDANCE ══ -->
+          <div class="adm-panel" id="panel-attendance">
+            <div class="metrics-grid">
+              <div class="metric-card">
+                <div class="mc-label">Present today</div>
+                <div class="mc-val">33</div>
+                <div class="mc-sub mc-up">91.7% of JSS 2A</div>
+              </div>
+              <div class="metric-card">
+                <div class="mc-label">Absent today</div>
+                <div class="mc-val">2</div>
+                <div class="mc-sub mc-down">Daniel M. · Funmi A.</div>
+              </div>
+              <div class="metric-card">
+                <div class="mc-label">Late today</div>
+                <div class="mc-val">1</div>
+                <div class="mc-sub" style="color: var(--color-text-tertiary)">
+                  Grace O.
+                </div>
+              </div>
+              <div class="metric-card">
+                <div class="mc-label">Month avg</div>
+                <div class="mc-val">88%</div>
+                <div class="mc-sub mc-down">
+                  <i class="ti ti-arrow-down" style="font-size: 10px"></i> 1% vs
+                  May
+                </div>
+              </div>
+            </div>
+
+            <div class="action-bar">
+              <div class="action-bar-left">
+                <button class="adm-btn adm-btn-primary">
+                  <i class="ti ti-check"></i>Mark today's attendance
+                </button>
+                <button class="adm-btn">
+                  <i class="ti ti-download"></i>Export register
+                </button>
+              </div>
+              <div class="adm-filter">
+                <select aria-label="Filter by class">
+                  <option>JSS 2A</option>
+                  <option>SS 1B</option>
+                  <option>SS 2A</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div class="card">
+                <div class="card-title">
+                  June 2026 attendance register — JSS 2A
+                  <span>View full term</span>
+                </div>
+                <div style="margin-bottom: 10px">
+                  <div class="att-grid">
+                    <div class="att-hdr">Mon</div>
+                    <div class="att-hdr">Tue</div>
+                    <div class="att-hdr">Wed</div>
+                    <div class="att-hdr">Thu</div>
+                    <div class="att-hdr">Fri</div>
+                    <div class="att-hdr">Sat</div>
+                    <div class="att-hdr">Sun</div>
+                    <div class="att-cell att-h"></div>
+                    <div class="att-cell att-h"></div>
+                    <div class="att-cell att-p">P</div>
+                    <div class="att-cell att-p">P</div>
+                    <div class="att-cell att-p">P</div>
+                    <div class="att-cell att-h"></div>
+                    <div class="att-cell att-h"></div>
+                    <div class="att-cell att-p">P</div>
+                    <div class="att-cell att-a">A</div>
+                    <div class="att-cell att-p">P</div>
+                    <div class="att-cell att-l">L</div>
+                    <div class="att-cell att-p">P</div>
+                    <div class="att-cell att-h"></div>
+                    <div class="att-cell att-h"></div>
+                    <div class="att-cell att-p">P</div>
+                    <div class="att-cell att-p">P</div>
+                    <div class="att-cell att-p">P</div>
+                    <div class="att-cell att-p">P</div>
+                    <div class="att-cell att-a">A</div>
+                    <div class="att-cell att-h"></div>
+                    <div class="att-cell att-h"></div>
+                    <div class="att-cell att-l">L</div>
+                    <div class="att-cell att-p">P</div>
+                    <div class="att-cell att-p">P</div>
+                    <div class="att-cell att-p">P</div>
+                    <div class="att-cell att-p">P</div>
+                    <div class="att-cell att-h"></div>
+                    <div class="att-cell att-h"></div>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 12px; font-size: 11px">
+                  <span><span class="pill pill-green">P</span> Present</span>
+                  <span><span class="pill pill-red">A</span> Absent</span>
+                  <span><span class="pill pill-amber">L</span> Late</span>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title">Attendance by class</div>
+                <div class="chart-wrap" style="height: 200px">
+                  <canvas
+                    id="attChart"
+                    role="img"
+                    aria-label="Bar chart of attendance by class"
+                  ></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 0; padding: 0">
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th style="width: 30%">Student</th>
+                    <th>Present days</th>
+                    <th>Absent days</th>
+                    <th>Late days</th>
+                    <th>Rate</th>
+                    <th>Flag</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-blue">AO</div>
+                        Adaeze Okonkwo
+                      </div>
+                    </td>
+                    <td>40</td>
+                    <td>2</td>
+                    <td>0</td>
+                    <td>95%</td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-teal">BI</div>
+                        Bright Ibrahim
+                      </div>
+                    </td>
+                    <td>38</td>
+                    <td>3</td>
+                    <td>1</td>
+                    <td>90%</td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-amber">CN</div>
+                        Chisom Nwosu
+                      </div>
+                    </td>
+                    <td>34</td>
+                    <td>6</td>
+                    <td>2</td>
+                    <td>80%</td>
+                    <td><span class="pill pill-amber">Monitor</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-coral">FA</div>
+                        Funmi Adeyemi
+                      </div>
+                    </td>
+                    <td>28</td>
+                    <td>12</td>
+                    <td>2</td>
+                    <td>65%</td>
+                    <td><span class="pill pill-red">At risk</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-purple">EY</div>
+                        Emeka Yusuf
+                      </div>
+                    </td>
+                    <td>39</td>
+                    <td>3</td>
+                    <td>0</td>
+                    <td>93%</td>
+                    <td>—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ══ GRADEBOOK ══ -->
+          <div class="adm-panel" id="panel-gradebook">
+            <div class="action-bar">
+              <div class="action-bar-left">
+                <button class="adm-btn adm-btn-primary">
+                  <i class="ti ti-device-floppy"></i>Save grades
+                </button>
+                <button class="adm-btn">
+                  <i class="ti ti-download"></i>Export results
+                </button>
+              </div>
+              <div style="display: flex; gap: 8px">
+                <div class="adm-filter">
+                  <select>
+                    <option>JSS 2A — English</option>
+                    <option>SS 1B — Literature</option>
+                    <option>SS 2A — English</option>
+                    <option>SS 2A — Literature</option>
+                  </select>
+                </div>
+                <div class="adm-filter">
+                  <select>
+                    <option>2025/26 Term 3</option>
+                    <option>2025/26 Term 2</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="metrics-grid" style="margin-bottom: 18px">
+              <div class="metric-card">
+                <div class="mc-label">Class average</div>
+                <div class="mc-val">74%</div>
+                <div class="mc-sub mc-up">
+                  <i class="ti ti-arrow-up" style="font-size: 10px"></i> 3% vs
+                  Term 2
+                </div>
+              </div>
+              <div class="metric-card">
+                <div class="mc-label">Highest score</div>
+                <div class="mc-val">96%</div>
+                <div class="mc-sub" style="color: var(--color-text-tertiary)">
+                  Adaeze Okonkwo
+                </div>
+              </div>
+              <div class="metric-card">
+                <div class="mc-label">Below 50%</div>
+                <div class="mc-val">2</div>
+                <div class="mc-sub mc-down">Need intervention</div>
+              </div>
+              <div class="metric-card">
+                <div class="mc-label">Ungraded items</div>
+                <div class="mc-val">1</div>
+                <div class="mc-sub mc-down">Mid-term essay</div>
+              </div>
+            </div>
+
+            <div class="card" style="padding: 0">
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th style="width: 24%">Student</th>
+                    <th>
+                      CA 1
+                      <span style="font-weight: 400; text-transform: none"
+                        >/30</span
+                      >
+                    </th>
+                    <th>
+                      CA 2
+                      <span style="font-weight: 400; text-transform: none"
+                        >/30</span
+                      >
+                    </th>
+                    <th>
+                      Mid-term
+                      <span style="font-weight: 400; text-transform: none"
+                        >/40</span
+                      >
+                    </th>
+                    <th>
+                      Exam
+                      <span style="font-weight: 400; text-transform: none"
+                        >/100</span
+                      >
+                    </th>
+                    <th>
+                      Total
+                      <span style="font-weight: 400; text-transform: none"
+                        >/100</span
+                      >
+                    </th>
+                    <th>Grade</th>
+                    <th>Remark</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-blue">AO</div>
+                        Adaeze Okonkwo
+                      </div>
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="28"
+                        min="0"
+                        max="30"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="27"
+                        min="0"
+                        max="30"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="36"
+                        min="0"
+                        max="40"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="88"
+                        min="0"
+                        max="100"
+                      />
+                    </td>
+                    <td style="font-weight: 500">96</td>
+                    <td><span class="score-badge sb-a">A</span></td>
+                    <td
+                      style="color: var(--color-text-success); font-size: 11px"
+                    >
+                      Excellent
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-teal">BI</div>
+                        Bright Ibrahim
+                      </div>
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="22"
+                        min="0"
+                        max="30"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="24"
+                        min="0"
+                        max="30"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="30"
+                        min="0"
+                        max="40"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="72"
+                        min="0"
+                        max="100"
+                      />
+                    </td>
+                    <td style="font-weight: 500">79</td>
+                    <td><span class="score-badge sb-b">B</span></td>
+                    <td
+                      style="
+                        color: var(--color-text-secondary);
+                        font-size: 11px;
+                      "
+                    >
+                      Good
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-amber">CN</div>
+                        Chisom Nwosu
+                      </div>
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="18"
+                        min="0"
+                        max="30"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="20"
+                        min="0"
+                        max="30"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="26"
+                        min="0"
+                        max="40"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="60"
+                        min="0"
+                        max="100"
+                      />
+                    </td>
+                    <td style="font-weight: 500">66</td>
+                    <td><span class="score-badge sb-c">C</span></td>
+                    <td
+                      style="
+                        color: var(--color-text-secondary);
+                        font-size: 11px;
+                      "
+                    >
+                      Average
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-purple">EY</div>
+                        Emeka Yusuf
+                      </div>
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="25"
+                        min="0"
+                        max="30"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="26"
+                        min="0"
+                        max="30"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="34"
+                        min="0"
+                        max="40"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="81"
+                        min="0"
+                        max="100"
+                      />
+                    </td>
+                    <td style="font-weight: 500">88</td>
+                    <td><span class="score-badge sb-a">A</span></td>
+                    <td
+                      style="color: var(--color-text-success); font-size: 11px"
+                    >
+                      Excellent
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-coral">FA</div>
+                        Funmi Adeyemi
+                      </div>
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="12"
+                        min="0"
+                        max="30"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="15"
+                        min="0"
+                        max="30"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="18"
+                        min="0"
+                        max="40"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="40"
+                        min="0"
+                        max="100"
+                      />
+                    </td>
+                    <td style="font-weight: 500; color: #791f1f">46</td>
+                    <td><span class="score-badge sb-f">F</span></td>
+                    <td style="color: #791f1f; font-size: 11px">See teacher</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-green">GO</div>
+                        Grace Onyekwere
+                      </div>
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="23"
+                        min="0"
+                        max="30"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="22"
+                        min="0"
+                        max="30"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="31"
+                        min="0"
+                        max="40"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        class="grade-input"
+                        type="number"
+                        value="74"
+                        min="0"
+                        max="100"
+                      />
+                    </td>
+                    <td style="font-weight: 500">77</td>
+                    <td><span class="score-badge sb-b">B</span></td>
+                    <td
+                      style="
+                        color: var(--color-text-secondary);
+                        font-size: 11px;
+                      "
+                    >
+                      Good
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ══ ASSIGNMENTS ══ -->
+          <div class="adm-panel" id="panel-assignments">
+            <div class="action-bar">
+              <div class="action-bar-left">
+                <button class="adm-btn adm-btn-primary">
+                  <i class="ti ti-plus"></i>Create assignment
+                </button>
+              </div>
+              <div class="adm-filter">
+                <select>
+                  <option>All classes</option>
+                  <option>JSS 2A</option>
+                  <option>SS 1B</option>
+                  <option>SS 2A</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="three-col">
+              <div class="card">
+                <div class="card-title" style="color: #633806">
+                  To mark
+                  <span class="pill pill-amber" style="font-size: 10px">3</span>
+                </div>
+                <div class="asn-list">
+                  <div class="asn-item">
+                    <div class="asn-left">
+                      <div class="asn-title">
+                        Comprehension — "The Kite Runner"
+                      </div>
+                      <div class="asn-meta">
+                        JSS 2A · Due 31 May · 36 submitted
+                      </div>
+                    </div>
+                    <button
+                      class="adm-btn adm-btn-primary"
+                      style="font-size: 11px; padding: 5px 10px"
+                    >
+                      Mark
+                    </button>
+                  </div>
+                  <div class="asn-item">
+                    <div class="asn-left">
+                      <div class="asn-title">Essay — Narrative writing</div>
+                      <div class="asn-meta">
+                        SS 1B · Due 2 Jun · 29/34 submitted
+                      </div>
+                    </div>
+                    <button
+                      class="adm-btn adm-btn-primary"
+                      style="font-size: 11px; padding: 5px 10px"
+                    >
+                      Mark
+                    </button>
+                  </div>
+                  <div class="asn-item">
+                    <div class="asn-left">
+                      <div class="asn-title">Oral English recording</div>
+                      <div class="asn-meta">
+                        JSS 2A · Due 3 Jun · 32 submitted
+                      </div>
+                    </div>
+                    <button
+                      class="adm-btn adm-btn-primary"
+                      style="font-size: 11px; padding: 5px 10px"
+                    >
+                      Mark
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title" style="color: #0c447c">
+                  Active
+                  <span class="pill pill-blue" style="font-size: 10px">2</span>
+                </div>
+                <div class="asn-list">
+                  <div class="asn-item">
+                    <div class="asn-left">
+                      <div class="asn-title">Grammar worksheet — Tenses</div>
+                      <div class="asn-meta">
+                        JSS 2A · Due 10 Jun · 14/36 so far
+                      </div>
+                    </div>
+                    <span class="pill pill-blue">Open</span>
+                  </div>
+                  <div class="asn-item">
+                    <div class="asn-left">
+                      <div class="asn-title">
+                        Literature response — "Purple Hibiscus"
+                      </div>
+                      <div class="asn-meta">
+                        SS 2A · Due 15 Jun · 20/38 so far
+                      </div>
+                    </div>
+                    <span class="pill pill-blue">Open</span>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title" style="color: #27500a">
+                  Marked
+                  <span class="pill pill-green" style="font-size: 10px">5</span>
+                </div>
+                <div class="asn-list">
+                  <div class="asn-item">
+                    <div class="asn-left">
+                      <div class="asn-title">Mid-term test</div>
+                      <div class="asn-meta">SS 2A · Avg 78% · 38/38 graded</div>
+                    </div>
+                    <span class="pill pill-green">Done</span>
+                  </div>
+                  <div class="asn-item">
+                    <div class="asn-left">
+                      <div class="asn-title">Summary writing exercise</div>
+                      <div class="asn-meta">
+                        JSS 2A · Avg 63% · 36/36 graded
+                      </div>
+                    </div>
+                    <span class="pill pill-green">Done</span>
+                  </div>
+                  <div class="asn-item">
+                    <div class="asn-left">
+                      <div class="asn-title">Dictation — Week 4</div>
+                      <div class="asn-meta">SS 1B · Avg 84% · 34/34 graded</div>
+                    </div>
+                    <span class="pill pill-green">Done</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══ TIMETABLE ══ -->
+          <div class="adm-panel" id="panel-timetable">
+            <div class="action-bar">
+              <div class="action-bar-left">
+                <button class="adm-btn">
+                  <i class="ti ti-download"></i>Download timetable
+                </button>
+              </div>
+              <div style="font-size: 12px; color: var(--color-text-secondary)">
+                2025/26 · Third Term —
+                <strong style="color: var(--color-text-primary)"
+                  >Week of 2–6 Jun 2026</strong
+                >
+              </div>
+            </div>
+
+            <div class="card" style="padding: 0; overflow: auto">
+              <table class="timetable">
+                <thead>
+                  <tr>
+                    <th>Period</th>
+                    <th>Monday</th>
+                    <th>Tuesday</th>
+                    <th>Wednesday</th>
+                    <th>Thursday</th>
+                    <th>Friday</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      P1<br /><span
+                        style="
+                          font-size: 10px;
+                          color: var(--color-text-tertiary);
+                        "
+                        >8:30</span
+                      >
+                    </td>
+                    <td>
+                      <div class="tt-lesson tt-eng">
+                        English<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >SS 2A</span
+                        >
+                      </div>
+                    </td>
+                    <td>
+                      <div class="tt-lesson tt-sci">
+                        Literature<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >SS 1B</span
+                        >
+                      </div>
+                    </td>
+                    <td>
+                      <div class="tt-lesson tt-eng">
+                        English<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >JSS 2A</span
+                        >
+                      </div>
+                    </td>
+                    <td class="tt-today">
+                      <div class="tt-lesson tt-eng">
+                        English<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >JSS 2A</span
+                        >
+                      </div>
+                    </td>
+                    <td>
+                      <div class="tt-lesson tt-sci">
+                        Literature<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >SS 2A</span
+                        >
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      P2<br /><span
+                        style="
+                          font-size: 10px;
+                          color: var(--color-text-tertiary);
+                        "
+                        >9:20</span
+                      >
+                    </td>
+                    <td>
+                      <div class="tt-lesson tt-sci">
+                        Literature<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >SS 2A</span
+                        >
+                      </div>
+                    </td>
+                    <td>
+                      <div class="tt-lesson tt-eng">
+                        English<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >JSS 2A</span
+                        >
+                      </div>
+                    </td>
+                    <td>
+                      <div class="tt-lesson tt-sci">
+                        Literature<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >SS 1B</span
+                        >
+                      </div>
+                    </td>
+                    <td class="tt-today">
+                      <div class="tt-lesson tt-sci">
+                        Literature<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >SS 1B</span
+                        >
+                      </div>
+                    </td>
+                    <td>
+                      <div class="tt-lesson tt-eng">
+                        English<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >JSS 2A</span
+                        >
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      P3<br /><span
+                        style="
+                          font-size: 10px;
+                          color: var(--color-text-tertiary);
+                        "
+                        >10:10</span
+                      >
+                    </td>
+                    <td><div class="tt-lesson tt-free">Free period</div></td>
+                    <td>
+                      <div class="tt-lesson tt-sci">
+                        Literature<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >SS 2A</span
+                        >
+                      </div>
+                    </td>
+                    <td>
+                      <div class="tt-lesson tt-eng">
+                        English<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >SS 2A</span
+                        >
+                      </div>
+                    </td>
+                    <td class="tt-today">
+                      <div class="tt-lesson tt-eng">
+                        English<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >SS 2A</span
+                        >
+                      </div>
+                    </td>
+                    <td><div class="tt-lesson tt-free">Free period</div></td>
+                  </tr>
+                  <tr>
+                    <td
+                      style="
+                        color: #633806;
+                        background: rgba(250, 238, 218, 0.3);
+                      "
+                    >
+                      Break<br /><span
+                        style="
+                          font-size: 10px;
+                          color: var(--color-text-tertiary);
+                        "
+                        >11:00</span
+                      >
+                    </td>
+                    <td
+                      colspan="5"
+                      style="
+                        text-align: center;
+                        font-size: 11px;
+                        color: var(--color-text-tertiary);
+                        background: rgba(250, 238, 218, 0.15);
+                      "
+                    >
+                      — Break (30 min) —
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      P4<br /><span
+                        style="
+                          font-size: 10px;
+                          color: var(--color-text-tertiary);
+                        "
+                        >11:30</span
+                      >
+                    </td>
+                    <td>
+                      <div class="tt-lesson tt-eng">
+                        English<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >JSS 2A</span
+                        >
+                      </div>
+                    </td>
+                    <td><div class="tt-lesson tt-free">Free period</div></td>
+                    <td>
+                      <div class="tt-lesson tt-sci">
+                        Literature<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >SS 2A</span
+                        >
+                      </div>
+                    </td>
+                    <td class="tt-today">
+                      <div class="tt-lesson tt-sci">
+                        Literature<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >SS 2A</span
+                        >
+                      </div>
+                    </td>
+                    <td>
+                      <div class="tt-lesson tt-eng">
+                        English<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >SS 2A</span
+                        >
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      P5<br /><span
+                        style="
+                          font-size: 10px;
+                          color: var(--color-text-tertiary);
+                        "
+                        >12:20</span
+                      >
+                    </td>
+                    <td>
+                      <div class="tt-lesson tt-sci">
+                        Literature<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >SS 1B</span
+                        >
+                      </div>
+                    </td>
+                    <td>
+                      <div class="tt-lesson tt-eng">
+                        English<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >SS 2A</span
+                        >
+                      </div>
+                    </td>
+                    <td><div class="tt-lesson tt-free">Free period</div></td>
+                    <td class="tt-today">
+                      <div class="tt-lesson tt-free">Free / Marking</div>
+                    </td>
+                    <td>
+                      <div class="tt-lesson tt-sci">
+                        Literature<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >SS 1B</span
+                        >
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      P6<br /><span
+                        style="
+                          font-size: 10px;
+                          color: var(--color-text-tertiary);
+                        "
+                        >1:10</span
+                      >
+                    </td>
+                    <td><div class="tt-lesson tt-free">Free period</div></td>
+                    <td>
+                      <div class="tt-lesson tt-sci">
+                        Literature<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >SS 1B</span
+                        >
+                      </div>
+                    </td>
+                    <td>
+                      <div class="tt-lesson tt-eng">
+                        English<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >SS 2A</span
+                        >
+                      </div>
+                    </td>
+                    <td class="tt-today">
+                      <div class="tt-lesson tt-eng">
+                        English<br /><span
+                          style="font-weight: 400; font-size: 10px"
+                          >SS 1B</span
+                        >
+                      </div>
+                    </td>
+                    <td><div class="tt-lesson tt-free">Free period</div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div
+              style="
+                margin-top: 12px;
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+              "
+            >
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 6px;
+                  font-size: 11px;
+                "
+              >
+                <div
+                  style="
+                    width: 10px;
+                    height: 10px;
+                    border-radius: 2px;
+                    background: #e6f1fb;
+                  "
+                ></div>
+                English Language
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 6px;
+                  font-size: 11px;
+                "
+              >
+                <div
+                  style="
+                    width: 10px;
+                    height: 10px;
+                    border-radius: 2px;
+                    background: #eeedfe;
+                  "
+                ></div>
+                Literature in English
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 6px;
+                  font-size: 11px;
+                "
+              >
+                <div
+                  style="
+                    width: 10px;
+                    height: 10px;
+                    border-radius: 2px;
+                    background: var(--color-background-secondary);
+                    border: 0.5px solid var(--color-border-tertiary);
+                  "
+                ></div>
+                Free / Marking
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 6px;
+                  font-size: 11px;
+                "
+              >
+                <div
+                  style="
+                    width: 10px;
+                    height: 10px;
+                    border-radius: 2px;
+                    background: rgba(200, 151, 42, 0.08);
+                    border: 0.5px solid rgba(200, 151, 42, 0.3);
+                  "
+                ></div>
+                Today (Thursday)
+              </div>
+            </div>
+          </div>
+
+          <!-- ══ MESSAGES ══ -->
+          <div class="adm-panel" id="panel-messages">
+            <div class="two-col">
+              <div class="card" style="padding: 0">
+                <div
+                  style="
+                    padding: 12px 16px;
+                    border-bottom: 0.5px solid var(--color-border-tertiary);
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                  "
+                >
+                  <span style="font-size: 13px; font-weight: 500">Inbox</span>
+                  <button
+                    class="adm-btn adm-btn-primary"
+                    style="font-size: 11px"
+                  >
+                    <i class="ti ti-edit"></i>New message
+                  </button>
+                </div>
+                <table class="adm-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 28%">From</th>
+                      <th>Subject</th>
+                      <th>Date</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style="font-weight: 500">
+                      <td>Principal Admin</td>
+                      <td>Exam submission deadline reminder</td>
+                      <td>4 Jun</td>
+                      <td><span class="pill pill-blue">New</span></td>
+                    </tr>
+                    <tr style="font-weight: 500">
+                      <td>Mrs. Funke Coker</td>
+                      <td>PTA meeting agenda — please review</td>
+                      <td>3 Jun</td>
+                      <td><span class="pill pill-blue">New</span></td>
+                    </tr>
+                    <tr>
+                      <td>Mr. Bunmi Adeola</td>
+                      <td>Cross-subject project — English/Sciences</td>
+                      <td>2 Jun</td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td>Parent: Mrs. Okonkwo</td>
+                      <td>Query on Adaeze's assignment mark</td>
+                      <td>31 May</td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td>Parent: Mr. Musa</td>
+                      <td>Daniel's absence — medical note attached</td>
+                      <td>29 May</td>
+                      <td></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="card">
+                <div class="card-title">Quick contacts</div>
+                <table class="adm-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Role</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <div class="td-flex">
+                          <div class="ava ava-purple">FC</div>
+                          Mrs. Funke Coker
+                        </div>
+                      </td>
+                      <td>Vice Principal</td>
+                      <td>
+                        <button
+                          class="adm-btn"
+                          style="padding: 4px 8px; font-size: 11px"
+                        >
+                          <i
+                            class="ti ti-message-circle"
+                            style="font-size: 12px"
+                          ></i>
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="td-flex">
+                          <div class="ava ava-blue">BU</div>
+                          Mr. Bunmi Adeola
+                        </div>
+                      </td>
+                      <td>Head of Sciences</td>
+                      <td>
+                        <button
+                          class="adm-btn"
+                          style="padding: 4px 8px; font-size: 11px"
+                        >
+                          <i
+                            class="ti ti-message-circle"
+                            style="font-size: 12px"
+                          ></i>
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="td-flex">
+                          <div class="ava ava-amber">EA</div>
+                          Mr. Emeka Asika
+                        </div>
+                      </td>
+                      <td>Mathematics</td>
+                      <td>
+                        <button
+                          class="adm-btn"
+                          style="padding: 4px 8px; font-size: 11px"
+                        >
+                          <i
+                            class="ti ti-message-circle"
+                            style="font-size: 12px"
+                          ></i>
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="td-flex">
+                          <div class="ava ava-teal">RA</div>
+                          Mrs. Ruth Agbo
+                        </div>
+                      </td>
+                      <td>Accounts</td>
+                      <td>
+                        <button
+                          class="adm-btn"
+                          style="padding: 4px 8px; font-size: 11px"
+                        >
+                          <i
+                            class="ti ti-message-circle"
+                            style="font-size: 12px"
+                          ></i>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══ REPORTS ══ -->
+          <div class="adm-panel" id="panel-reports">
+            <div class="action-bar">
+              <div class="action-bar-left">
+                <button class="adm-btn adm-btn-primary">
+                  <i class="ti ti-plus"></i>Write report
+                </button>
+                <button class="adm-btn">
+                  <i class="ti ti-download"></i>Export all
+                </button>
+              </div>
+              <div class="adm-filter">
+                <select>
+                  <option>JSS 2A</option>
+                  <option>SS 1B</option>
+                  <option>SS 2A</option>
+                </select>
+              </div>
+            </div>
+            <div class="card" style="padding: 0">
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th style="width: 28%">Student</th>
+                    <th>Class</th>
+                    <th>Term avg</th>
+                    <th>Report status</th>
+                    <th>Teacher comment</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-blue">AO</div>
+                        Adaeze Okonkwo
+                      </div>
+                    </td>
+                    <td>JSS 2A</td>
+                    <td><span class="score-badge sb-a">96%</span></td>
+                    <td><span class="pill pill-green">Complete</span></td>
+                    <td
+                      style="
+                        font-size: 11px;
+                        color: var(--color-text-secondary);
+                      "
+                    >
+                      "Excellent student — consistent…"
+                    </td>
+                    <td>
+                      <button
+                        class="adm-btn"
+                        style="padding: 4px 8px; font-size: 11px"
+                      >
+                        <i class="ti ti-edit" style="font-size: 12px"></i>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-teal">BI</div>
+                        Bright Ibrahim
+                      </div>
+                    </td>
+                    <td>JSS 2A</td>
+                    <td><span class="score-badge sb-b">79%</span></td>
+                    <td><span class="pill pill-green">Complete</span></td>
+                    <td
+                      style="
+                        font-size: 11px;
+                        color: var(--color-text-secondary);
+                      "
+                    >
+                      "Good progress this term…"
+                    </td>
+                    <td>
+                      <button
+                        class="adm-btn"
+                        style="padding: 4px 8px; font-size: 11px"
+                      >
+                        <i class="ti ti-edit" style="font-size: 12px"></i>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-amber">CN</div>
+                        Chisom Nwosu
+                      </div>
+                    </td>
+                    <td>JSS 2A</td>
+                    <td><span class="score-badge sb-c">66%</span></td>
+                    <td><span class="pill pill-amber">Draft</span></td>
+                    <td
+                      style="font-size: 11px; color: var(--color-text-tertiary)"
+                    >
+                      —
+                    </td>
+                    <td>
+                      <button
+                        class="adm-btn adm-btn-primary"
+                        style="padding: 4px 8px; font-size: 11px"
+                      >
+                        Write
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-coral">FA</div>
+                        Funmi Adeyemi
+                      </div>
+                    </td>
+                    <td>JSS 2A</td>
+                    <td><span class="score-badge sb-f">46%</span></td>
+                    <td><span class="pill pill-amber">Draft</span></td>
+                    <td
+                      style="font-size: 11px; color: var(--color-text-tertiary)"
+                    >
+                      —
+                    </td>
+                    <td>
+                      <button
+                        class="adm-btn adm-btn-primary"
+                        style="padding: 4px 8px; font-size: 11px"
+                      >
+                        Write
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-purple">EY</div>
+                        Emeka Yusuf
+                      </div>
+                    </td>
+                    <td>JSS 2A</td>
+                    <td><span class="score-badge sb-a">88%</span></td>
+                    <td><span class="pill pill-green">Complete</span></td>
+                    <td
+                      style="
+                        font-size: 11px;
+                        color: var(--color-text-secondary);
+                      "
+                    >
+                      "Remarkable improvement…"
+                    </td>
+                    <td>
+                      <button
+                        class="adm-btn"
+                        style="padding: 4px 8px; font-size: 11px"
+                      >
+                        <i class="ti ti-edit" style="font-size: 12px"></i>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="td-flex">
+                        <div class="ava ava-green">GO</div>
+                        Grace Onyekwere
+                      </div>
+                    </td>
+                    <td>JSS 2A</td>
+                    <td><span class="score-badge sb-b">77%</span></td>
+                    <td><span class="pill pill-red">Not started</span></td>
+                    <td
+                      style="font-size: 11px; color: var(--color-text-tertiary)"
+                    >
+                      —
+                    </td>
+                    <td>
+                      <button
+                        class="adm-btn adm-btn-primary"
+                        style="padding: 4px 8px; font-size: 11px"
+                      >
+                        Write
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <!-- /adm-body -->
+      </div>
+      <!-- /adm-main -->
+    </div>
+    <!-- /adm -->
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <script>
+      /* ── NAVIGATION ── */
+      function showPanel(id, el) {
+        document
+          .querySelectorAll(".adm-panel")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .querySelectorAll(".adm-nav a")
+          .forEach((a) => a.classList.remove("active"));
+        document.getElementById("panel-" + id).classList.add("active");
+        el.classList.add("active");
+        const titles = {
+          dashboard: "Dashboard",
+          classes: "My Classes",
+          attendance: "Attendance",
+          gradebook: "Gradebook",
+          assignments: "Assignments",
+          timetable: "Timetable",
+          messages: "Messages",
+          reports: "Reports",
+        };
+        document.getElementById("panel-title").textContent = titles[id] || id;
+      }
+
+      /* ── CHARTS ── */
+      const isDark = matchMedia("(prefers-color-scheme: dark)").matches;
+      const txtColor = isDark ? "rgba(255,255,255,0.55)" : "rgba(0,0,0,0.45)";
+      const gridColor = isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.06)";
+
+      new Chart(document.getElementById("attChart"), {
+        type: "bar",
+        data: {
+          labels: ["JSS 2A", "SS 1B", "SS 2A"],
+          datasets: [
+            {
+              label: "Attendance %",
+              data: [88, 91, 93],
+              backgroundColor: ["#EF9F27", "#639922", "#639922"],
+              borderRadius: 4,
+              barPercentage: 0.55,
+            },
+          ],
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: {
+              min: 0,
+              max: 100,
+              grid: { color: gridColor },
+              ticks: {
+                color: txtColor,
+                font: { size: 11 },
+                callback: (v) => v + "%",
+              },
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: txtColor, font: { size: 11 } },
+            },
+          },
+        },
+      });
+
+      /* ── LIVE GRADE TOTALS ── */
+      document.querySelectorAll(".adm-table tbody tr").forEach((row) => {
+        const inputs = row.querySelectorAll(".grade-input");
+        if (!inputs.length) return;
+        const totalCell = row.cells[5];
+        const gradeCell = row.cells[6];
+        function update() {
+          const vals = [...inputs].map((i) => parseFloat(i.value) || 0);
+          // Scale CA1+CA2 to 30 each, mid-term to 40; then exam is weighted to give total /100
+          const ca1 = Math.min(vals[0], 30);
+          const ca2 = Math.min(vals[1], 30);
+          const mid = Math.min(vals[2], 40);
+          const exam = Math.min(vals[3], 100);
+          // Total = (ca1+ca2+mid)/100 * 40 + exam * 0.6
+          const total = Math.round(((ca1 + ca2 + mid) / 100) * 40 + exam * 0.6);
+          totalCell.textContent = total;
+          if (total >= 75) {
+            totalCell.style.color = "";
+            gradeCell.innerHTML = '<span class="score-badge sb-a">A</span>';
+          } else if (total >= 60) {
+            totalCell.style.color = "";
+            gradeCell.innerHTML = '<span class="score-badge sb-b">B</span>';
+          } else if (total >= 50) {
+            totalCell.style.color = "";
+            gradeCell.innerHTML = '<span class="score-badge sb-c">C</span>';
+          } else {
+            totalCell.style.color = "#791F1F";
+            gradeCell.innerHTML = '<span class="score-badge sb-f">F</span>';
+          }
+        }
+        inputs.forEach((i) => i.addEventListener("input", update));
+      });
+    </script>
+  </body>
+</html>

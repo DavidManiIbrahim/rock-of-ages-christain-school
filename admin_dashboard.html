@@ -1,0 +1,2099 @@
+<link rel="stylesheet" href="assets/styles.css">
+<script src="assets/db.js"></script>
+<script src="assets/app.js" defer></script>
+
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  :root {
+    --navy: #0a1f44;
+    --navy2: #122850;
+    --gold: #c8972a;
+    --gold-lt: #f0c85a;
+    --sidebar-w: 200px;
+  }
+  body {
+    font-family: inherit;
+  }
+  .adm {
+    display: flex;
+    min-height: 900px;
+    background: var(--color-background-tertiary);
+    font-size: 13px;
+    color: var(--color-text-primary);
+  }
+
+  /* SIDEBAR */
+  .adm-side {
+    width: var(--sidebar-w);
+    background: var(--navy);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .adm-logo {
+    padding: 18px 16px 14px;
+    border-bottom: 0.5px solid rgba(255, 255, 255, 0.08);
+  }
+  .adm-logo-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .adm-cross {
+    width: 22px;
+    height: 22px;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .adm-cross::before,
+  .adm-cross::after {
+    content: "";
+    position: absolute;
+    background: var(--gold);
+    border-radius: 2px;
+  }
+  .adm-cross::before {
+    width: 5px;
+    height: 22px;
+    left: 8.5px;
+    top: 0;
+  }
+  .adm-cross::after {
+    width: 22px;
+    height: 5px;
+    left: 0;
+    top: 8.5px;
+  }
+  .adm-logo-text {
+    color: #fff;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .adm-logo-text span {
+    display: block;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 10px;
+    font-weight: 400;
+  }
+  .adm-nav {
+    flex: 1;
+    padding: 10px 0;
+  }
+  .adm-nav-section {
+    padding: 14px 14px 4px;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.3);
+    font-weight: 500;
+  }
+  .adm-nav a {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 14px;
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 0;
+    transition:
+      background 0.15s,
+      color 0.15s;
+  }
+  .adm-nav a:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: rgba(255, 255, 255, 0.9);
+  }
+  .adm-nav a.active {
+    background: rgba(200, 151, 42, 0.18);
+    color: var(--gold-lt);
+  }
+  .adm-nav a i {
+    font-size: 15px;
+    width: 16px;
+    flex-shrink: 0;
+  }
+  .adm-user {
+    padding: 12px 14px;
+    border-top: 0.5px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .adm-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(200, 151, 42, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--gold-lt);
+    flex-shrink: 0;
+  }
+  .adm-user-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .adm-user-info p {
+    font-size: 11px;
+    color: #fff;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .adm-user-info span {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  /* MAIN */
+  .adm-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .adm-topbar {
+    background: var(--color-background-primary);
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    padding: 0 20px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .adm-topbar h1 {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+  }
+  .adm-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .adm-search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 0 10px;
+    height: 30px;
+  }
+  .adm-search input {
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 12px;
+    color: var(--color-text-primary);
+    width: 140px;
+  }
+  .adm-search input::placeholder {
+    color: var(--color-text-tertiary);
+  }
+  .adm-search i {
+    font-size: 13px;
+    color: var(--color-text-tertiary);
+  }
+  .adm-icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-tertiary);
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+  }
+  .adm-icon-btn:hover {
+    background: var(--color-background-secondary);
+  }
+  .adm-icon-btn i {
+    font-size: 15px;
+  }
+  .notif-dot {
+    position: relative;
+  }
+  .notif-dot::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #e24b4a;
+    border: 1.5px solid var(--color-background-primary);
+  }
+
+  /* CONTENT */
+  .adm-body {
+    flex: 1;
+    padding: 20px;
+    overflow: auto;
+  }
+  .adm-panel {
+    display: none;
+  }
+  .adm-panel.active {
+    display: block;
+  }
+
+  /* METRICS ROW */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .metric-card {
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 14px;
+  }
+  .metric-card .mc-label {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    margin-bottom: 6px;
+  }
+  .metric-card .mc-val {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    line-height: 1;
+  }
+  .metric-card .mc-sub {
+    font-size: 11px;
+    margin-top: 4px;
+  }
+  .mc-up {
+    color: var(--color-text-success);
+  }
+  .mc-down {
+    color: var(--color-text-danger);
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 16px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-title span {
+    color: var(--color-text-secondary);
+    font-size: 11px;
+    font-weight: 400;
+    cursor: pointer;
+  }
+
+  /* TWO COL */
+  .two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  /* TABLE */
+  .adm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    table-layout: fixed;
+  }
+  .adm-table th {
+    text-align: left;
+    padding: 6px 10px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    font-weight: 500;
+  }
+  .adm-table td {
+    padding: 9px 10px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    color: var(--color-text-primary);
+    vertical-align: middle;
+  }
+  .adm-table tr:last-child td {
+    border: none;
+  }
+  .adm-table tr:hover td {
+    background: var(--color-background-secondary);
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 500;
+  }
+  .pill-green {
+    background: #eaf3de;
+    color: #27500a;
+  }
+  .pill-amber {
+    background: #faeeda;
+    color: #633806;
+  }
+  .pill-red {
+    background: #fcebeb;
+    color: #791f1f;
+  }
+  .pill-blue {
+    background: #e6f1fb;
+    color: #0c447c;
+  }
+  .pill-gray {
+    background: #f1efe8;
+    color: #444441;
+  }
+  .ava {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .ava-blue {
+    background: #e6f1fb;
+    color: #0c447c;
+  }
+  .ava-teal {
+    background: #e1f5ee;
+    color: #085041;
+  }
+  .ava-amber {
+    background: #faeeda;
+    color: #633806;
+  }
+  .ava-purple {
+    background: #eeedfe;
+    color: #3c3489;
+  }
+  .ava-coral {
+    background: #faece7;
+    color: #712b13;
+  }
+  .td-flex {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* CHART AREA */
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  /* ACTION BAR */
+  .action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+  .action-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .adm-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-secondary);
+    background: transparent;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--color-text-primary);
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+  .adm-btn:hover {
+    background: var(--color-background-secondary);
+  }
+  .adm-btn-primary {
+    background: #0a1f44;
+    color: #fff;
+    border-color: #0a1f44;
+  }
+  .adm-btn-primary:hover {
+    background: #122850;
+    color: #fff;
+  }
+  .adm-btn i {
+    font-size: 13px;
+  }
+  .adm-filter select {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 12px;
+    border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-secondary);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* DONUT legends */
+  .legend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    justify-content: center;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* ATTENDANCE GRID */
+  .att-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .att-cell {
+    aspect-ratio: 1;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 500;
+  }
+  .att-hdr {
+    font-size: 9px;
+    color: var(--color-text-tertiary);
+    text-align: center;
+    padding-bottom: 2px;
+  }
+  .att-p {
+    background: #eaf3de;
+    color: #27500a;
+  }
+  .att-a {
+    background: #fcebeb;
+    color: #791f1f;
+  }
+  .att-l {
+    background: #faeeda;
+    color: #633806;
+  }
+  .att-h {
+    background: var(--color-background-secondary);
+    color: var(--color-text-tertiary);
+  }
+
+  /* PROGRESS BAR */
+  .prog-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .prog-label {
+    width: 90px;
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    flex-shrink: 0;
+  }
+  .prog-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: var(--color-background-secondary);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .prog-bar {
+    height: 100%;
+    border-radius: 3px;
+  }
+  .prog-val {
+    width: 32px;
+    text-align: right;
+    font-size: 11px;
+    color: var(--color-text-primary);
+    font-weight: 500;
+  }
+
+  /* FEES */
+  .fee-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .fee-card {
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 12px;
+  }
+  .fee-card .fc-lbl {
+    font-size: 10px;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+  .fee-card .fc-val {
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  /* ADMISSIONS KANBAN */
+  .kanban {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .kanban-col {
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 10px;
+  }
+  .kanban-col-hdr {
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-secondary);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .kanban-col-hdr .kcount {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 10px;
+    padding: 1px 6px;
+    font-size: 10px;
+    color: var(--color-text-primary);
+  }
+  .kcard {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 9px;
+    margin-bottom: 6px;
+  }
+  .kcard:last-child {
+    margin: 0;
+  }
+  .kcard-name {
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 3px;
+  }
+  .kcard-meta {
+    font-size: 10px;
+    color: var(--color-text-secondary);
+  }
+
+  /* EVENTS */
+  .event-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .event-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .event-date-box {
+    width: 40px;
+    flex-shrink: 0;
+    text-align: center;
+    background: var(--navy);
+    border-radius: var(--border-radius-md);
+    padding: 5px 0;
+  }
+  .event-date-box .ed-day {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--gold-lt);
+    line-height: 1;
+  }
+  .event-date-box .ed-mo {
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .event-info h4 {
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+  .event-info p {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+  }
+
+  /* STAFF */
+  .staff-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .staff-card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+  }
+  .staff-ava {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .staff-name {
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .staff-role {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+  }
+  .staff-dept {
+    font-size: 10px;
+  }
+</style>
+
+<h2 class="sr-only" style="position: absolute; left: -9999px">
+  Rock of Ages School — Admin Dashboard
+</h2>
+
+<div class="adm">
+  <aside class="adm-side">
+    <div class="adm-logo">
+      <div class="adm-logo-row">
+        <div class="adm-cross" aria-hidden="true"></div>
+        <div class="adm-logo-text">Rock of Ages<span>Admin Portal</span></div>
+      </div>
+    </div>
+    <nav class="adm-nav">
+      <div class="adm-nav-section">Overview</div>
+      <a class="active" onclick="showPanel('dashboard', this)" href="#"
+        ><i class="ti ti-layout-dashboard" aria-hidden="true"></i>Dashboard</a
+      >
+      <div class="adm-nav-section">Academic</div>
+      <a onclick="showPanel('students', this)" href="#"
+        ><i class="ti ti-users" aria-hidden="true"></i>Students</a
+      >
+      <a onclick="showPanel('staff', this)" href="#"
+        ><i class="ti ti-user-check" aria-hidden="true"></i>Staff</a
+      >
+      <a onclick="showPanel('classes', this)" href="#"
+        ><i class="ti ti-school" aria-hidden="true"></i>Classes & Grades</a
+      >
+      <a onclick="showPanel('attendance', this)" href="#"
+        ><i class="ti ti-calendar-check" aria-hidden="true"></i>Attendance</a
+      >
+      <div class="adm-nav-section">Finance</div>
+      <a onclick="showPanel('fees', this)" href="#"
+        ><i class="ti ti-receipt" aria-hidden="true"></i>Fees & Payments</a
+      >
+      <div class="adm-nav-section">Admin</div>
+      <a onclick="showPanel('admissions', this)" href="#"
+        ><i class="ti ti-clipboard-list" aria-hidden="true"></i>Admissions</a
+      >
+      <a onclick="showPanel('events', this)" href="#"
+        ><i class="ti ti-calendar-event" aria-hidden="true"></i>Events</a
+      >
+      <a onclick="showPanel('news', this)" href="#"
+        ><i class="ti ti-news" aria-hidden="true"></i>News</a
+      >
+      <a onclick="showPanel('settings', this)" href="#"
+        ><i class="ti ti-settings" aria-hidden="true"></i>Settings</a
+      >
+    </nav>
+    <div class="adm-user">
+      <div class="adm-avatar">PA</div>
+      <div class="adm-user-info">
+        <p>Principal Admin</p>
+        <span>Super Admin</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="adm-main">
+    <div class="adm-topbar">
+      <h1 id="panel-title">Dashboard</h1>
+      <div class="adm-topbar-right">
+        <div class="adm-search">
+          <i class="ti ti-search" aria-hidden="true"></i>
+          <input type="text" placeholder="Search students, staff…" />
+        </div>
+        <button class="adm-icon-btn notif-dot" aria-label="Notifications">
+          <i class="ti ti-bell" aria-hidden="true"></i>
+        </button>
+        <button class="adm-icon-btn" aria-label="Settings">
+          <i class="ti ti-settings" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="adm-body">
+      <!-- DASHBOARD -->
+      <div class="adm-panel active" id="panel-dashboard">
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="mc-label">Total students</div>
+            <div class="mc-val">847</div>
+            <div class="mc-sub mc-up">
+              <i class="ti ti-arrow-up" style="font-size: 10px"></i> 23 this
+              term
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="mc-label">Total staff</div>
+            <div class="mc-val">64</div>
+            <div class="mc-sub" style="color: var(--color-text-tertiary)">
+              12 teaching, 52 other
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="mc-label">Fees collected</div>
+            <div class="mc-val">₦18.4M</div>
+            <div class="mc-sub mc-up">
+              <i class="ti ti-arrow-up" style="font-size: 10px"></i> 78% of
+              target
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="mc-label">Avg. attendance</div>
+            <div class="mc-val">91%</div>
+            <div class="mc-sub mc-down">
+              <i class="ti ti-arrow-down" style="font-size: 10px"></i> 2% vs
+              last week
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">
+              Enrolment by class level <span>View all</span>
+            </div>
+            <div class="chart-wrap" style="height: 200px">
+              <canvas
+                id="enrolChart"
+                role="img"
+                aria-label="Bar chart showing student enrolment by class level from Nursery to SS3"
+                >Enrolment: Nursery 48, Primary 1-3 210, Primary 4-6 180, JSS
+                195, SSS 214.</canvas
+              >
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Fee payment status</div>
+            <div style="display: flex; align-items: center; gap: 16px">
+              <div
+                class="chart-wrap"
+                style="height: 160px; width: 160px; flex-shrink: 0"
+              >
+                <canvas
+                  id="feeDonut"
+                  role="img"
+                  aria-label="Donut chart: 65% paid, 22% partial, 13% unpaid"
+                  >65% paid, 22% partial, 13% unpaid.</canvas
+                >
+              </div>
+              <div class="legend-list">
+                <div class="legend-item">
+                  <div class="legend-dot" style="background: #639922"></div>
+                  <span>Paid — 65%</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-dot" style="background: #ef9f27"></div>
+                  <span>Partial — 22%</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-dot" style="background: #e24b4a"></div>
+                  <span>Unpaid — 13%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">Recent admissions</div>
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th style="width: 38%">Name</th>
+                  <th>Class</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="td-flex">
+                      <div class="ava ava-blue">AO</div>
+                      Adaeze Okonkwo
+                    </div>
+                  </td>
+                  <td>JSS 1</td>
+                  <td>2 Jun</td>
+                  <td><span class="pill pill-green">Enrolled</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="td-flex">
+                      <div class="ava ava-teal">BI</div>
+                      Bright Ibrahim
+                    </div>
+                  </td>
+                  <td>Pry 4</td>
+                  <td>1 Jun</td>
+                  <td><span class="pill pill-amber">Pending</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="td-flex">
+                      <div class="ava ava-purple">CN</div>
+                      Chisom Nwosu
+                    </div>
+                  </td>
+                  <td>SS 1</td>
+                  <td>30 May</td>
+                  <td><span class="pill pill-green">Enrolled</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="td-flex">
+                      <div class="ava ava-coral">EY</div>
+                      Emeka Yusuf
+                    </div>
+                  </td>
+                  <td>JSS 2</td>
+                  <td>28 May</td>
+                  <td><span class="pill pill-blue">Assessed</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-title">Upcoming events</div>
+            <div class="event-list">
+              <div class="event-item">
+                <div class="event-date-box">
+                  <div class="ed-day">14</div>
+                  <div class="ed-mo">Jul</div>
+                </div>
+                <div class="event-info">
+                  <h4>Inter-House Praise Night</h4>
+                  <p>School Hall · 6:00 PM</p>
+                </div>
+              </div>
+              <div class="event-item">
+                <div class="event-date-box">
+                  <div class="ed-day">22</div>
+                  <div class="ed-mo">Jul</div>
+                </div>
+                <div class="event-info">
+                  <h4>End of Term Exams Begin</h4>
+                  <p>All classes · 8:00 AM</p>
+                </div>
+              </div>
+              <div class="event-item">
+                <div class="event-date-box">
+                  <div class="ed-day">02</div>
+                  <div class="ed-mo">Aug</div>
+                </div>
+                <div class="event-info">
+                  <h4>Annual Prize-Giving Day</h4>
+                  <p>Assembly Hall · 10:00 AM</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STUDENTS -->
+      <div class="adm-panel" id="panel-students">
+        <div class="action-bar">
+          <div class="action-bar-left">
+            <button class="adm-btn adm-btn-primary">
+              <i class="ti ti-plus"></i>Add student
+            </button>
+            <button class="adm-btn">
+              <i class="ti ti-download"></i>Export
+            </button>
+          </div>
+          <div class="adm-filter">
+            <select aria-label="Filter by class">
+              <option>All classes</option>
+              <option>JSS 1</option>
+              <option>JSS 2</option>
+              <option>JSS 3</option>
+              <option>SS 1</option>
+              <option>SS 2</option>
+              <option>SS 3</option>
+              <option>Primary</option>
+              <option>Nursery</option>
+            </select>
+          </div>
+        </div>
+        <div class="card" style="padding: 0">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th style="width: 28%">Student</th>
+                <th>ID</th>
+                <th>Class</th>
+                <th>Gender</th>
+                <th>Guardian</th>
+                <th>Fees</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="td-flex">
+                    <div class="ava ava-blue">AO</div>
+                    Adaeze Okonkwo
+                  </div>
+                </td>
+                <td style="color: var(--color-text-secondary)">ROA/2024/001</td>
+                <td>JSS 1A</td>
+                <td>Female</td>
+                <td>Mrs. Okonkwo</td>
+                <td><span class="pill pill-green">Paid</span></td>
+                <td><span class="pill pill-green">Active</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="td-flex">
+                    <div class="ava ava-amber">DM</div>
+                    Daniel Musa
+                  </div>
+                </td>
+                <td style="color: var(--color-text-secondary)">ROA/2023/042</td>
+                <td>SS 2B</td>
+                <td>Male</td>
+                <td>Mr. Musa</td>
+                <td><span class="pill pill-amber">Partial</span></td>
+                <td><span class="pill pill-green">Active</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="td-flex">
+                    <div class="ava ava-teal">FE</div>
+                    Favour Eze
+                  </div>
+                </td>
+                <td style="color: var(--color-text-secondary)">ROA/2022/118</td>
+                <td>SS 3A</td>
+                <td>Female</td>
+                <td>Dr. Eze</td>
+                <td><span class="pill pill-green">Paid</span></td>
+                <td><span class="pill pill-green">Active</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="td-flex">
+                    <div class="ava ava-purple">GA</div>
+                    Gabriel Adeyemi
+                  </div>
+                </td>
+                <td style="color: var(--color-text-secondary)">ROA/2024/033</td>
+                <td>Pry 5</td>
+                <td>Male</td>
+                <td>Pastor Adeyemi</td>
+                <td><span class="pill pill-red">Unpaid</span></td>
+                <td><span class="pill pill-amber">Suspended</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="td-flex">
+                    <div class="ava ava-coral">HI</div>
+                    Hope Igwe
+                  </div>
+                </td>
+                <td style="color: var(--color-text-secondary)">ROA/2023/077</td>
+                <td>JSS 3C</td>
+                <td>Female</td>
+                <td>Mr. Igwe</td>
+                <td><span class="pill pill-green">Paid</span></td>
+                <td><span class="pill pill-green">Active</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="td-flex">
+                    <div class="ava ava-blue">KA</div>
+                    Kingsley Abubakar
+                  </div>
+                </td>
+                <td style="color: var(--color-text-secondary)">ROA/2022/055</td>
+                <td>SS 1A</td>
+                <td>Male</td>
+                <td>Alhaji Abubakar</td>
+                <td><span class="pill pill-amber">Partial</span></td>
+                <td><span class="pill pill-green">Active</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="td-flex">
+                    <div class="ava ava-teal">MN</div>
+                    Miriam Nwosu
+                  </div>
+                </td>
+                <td style="color: var(--color-text-secondary)">ROA/2024/009</td>
+                <td>Pry 3</td>
+                <td>Female</td>
+                <td>Mrs. Nwosu</td>
+                <td><span class="pill pill-green">Paid</span></td>
+                <td><span class="pill pill-green">Active</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- STAFF -->
+      <div class="adm-panel" id="panel-staff">
+        <div class="action-bar">
+          <div class="action-bar-left">
+            <button class="adm-btn adm-btn-primary">
+              <i class="ti ti-plus"></i>Add staff
+            </button>
+            <button class="adm-btn">
+              <i class="ti ti-download"></i>Export
+            </button>
+          </div>
+          <div class="adm-filter">
+            <select aria-label="Filter by department">
+              <option>All departments</option>
+              <option>Sciences</option>
+              <option>Arts</option>
+              <option>Mathematics</option>
+              <option>Languages</option>
+              <option>Admin</option>
+            </select>
+          </div>
+        </div>
+        <div class="staff-grid">
+          <div class="staff-card">
+            <div class="staff-ava ava-blue">BU</div>
+            <div class="staff-name">Mr. Bunmi Adeola</div>
+            <div class="staff-role">Head of Sciences</div>
+            <div>
+              <span class="pill pill-blue" style="font-size: 10px"
+                >Teaching</span
+              >
+            </div>
+          </div>
+          <div class="staff-card">
+            <div class="staff-ava ava-teal">NO</div>
+            <div class="staff-name">Mrs. Ngozi Okorie</div>
+            <div class="staff-role">English & Literature</div>
+            <div>
+              <span class="pill pill-blue" style="font-size: 10px"
+                >Teaching</span
+              >
+            </div>
+          </div>
+          <div class="staff-card">
+            <div class="staff-ava ava-amber">EA</div>
+            <div class="staff-name">Mr. Emeka Asika</div>
+            <div class="staff-role">Mathematics</div>
+            <div>
+              <span class="pill pill-blue" style="font-size: 10px"
+                >Teaching</span
+              >
+            </div>
+          </div>
+          <div class="staff-card">
+            <div class="staff-ava ava-purple">FC</div>
+            <div class="staff-name">Mrs. Funke Coker</div>
+            <div class="staff-role">Vice Principal</div>
+            <div>
+              <span class="pill pill-gray" style="font-size: 10px">Admin</span>
+            </div>
+          </div>
+          <div class="staff-card">
+            <div class="staff-ava ava-coral">JO</div>
+            <div class="staff-name">Mr. John Obasi</div>
+            <div class="staff-role">Physical Education</div>
+            <div>
+              <span class="pill pill-blue" style="font-size: 10px"
+                >Teaching</span
+              >
+            </div>
+          </div>
+          <div class="staff-card">
+            <div class="staff-ava ava-blue">RA</div>
+            <div class="staff-name">Mrs. Ruth Agbo</div>
+            <div class="staff-role">Accounts Officer</div>
+            <div>
+              <span class="pill pill-gray" style="font-size: 10px">Admin</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLASSES & GRADES -->
+      <div class="adm-panel" id="panel-classes">
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="mc-label">Total classes</div>
+            <div class="mc-val">24</div>
+          </div>
+          <div class="metric-card">
+            <div class="mc-label">Avg class size</div>
+            <div class="mc-val">35</div>
+          </div>
+          <div class="metric-card">
+            <div class="mc-label">Top performer</div>
+            <div class="mc-val">SS 3A</div>
+            <div class="mc-sub" style="color: var(--color-text-tertiary)">
+              Avg 87%
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="mc-label">Needs attention</div>
+            <div class="mc-val">JSS 1C</div>
+            <div class="mc-sub mc-down">Avg 52%</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Grade performance by subject — SS 3A</div>
+          <div style="margin-bottom: 6px">
+            <div class="prog-row">
+              <div class="prog-label">Mathematics</div>
+              <div class="prog-bar-wrap">
+                <div
+                  class="prog-bar"
+                  style="width: 88%; background: #639922"
+                ></div>
+              </div>
+              <div class="prog-val">88%</div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-label">English</div>
+              <div class="prog-bar-wrap">
+                <div
+                  class="prog-bar"
+                  style="width: 82%; background: #639922"
+                ></div>
+              </div>
+              <div class="prog-val">82%</div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-label">Physics</div>
+              <div class="prog-bar-wrap">
+                <div
+                  class="prog-bar"
+                  style="width: 75%; background: #ef9f27"
+                ></div>
+              </div>
+              <div class="prog-val">75%</div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-label">Chemistry</div>
+              <div class="prog-bar-wrap">
+                <div
+                  class="prog-bar"
+                  style="width: 79%; background: #ef9f27"
+                ></div>
+              </div>
+              <div class="prog-val">79%</div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-label">Biology</div>
+              <div class="prog-bar-wrap">
+                <div
+                  class="prog-bar"
+                  style="width: 91%; background: #639922"
+                ></div>
+              </div>
+              <div class="prog-val">91%</div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-label">CRS</div>
+              <div class="prog-bar-wrap">
+                <div
+                  class="prog-bar"
+                  style="width: 95%; background: #639922"
+                ></div>
+              </div>
+              <div class="prog-val">95%</div>
+            </div>
+            <div class="prog-row">
+              <div class="prog-label">Literature</div>
+              <div class="prog-bar-wrap">
+                <div
+                  class="prog-bar"
+                  style="width: 60%; background: #e24b4a"
+                ></div>
+              </div>
+              <div class="prog-val">60%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ATTENDANCE -->
+      <div class="adm-panel" id="panel-attendance">
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="mc-label">Present today</div>
+            <div class="mc-val">771</div>
+            <div class="mc-sub mc-up">91.0%</div>
+          </div>
+          <div class="metric-card">
+            <div class="mc-label">Absent today</div>
+            <div class="mc-val">46</div>
+            <div class="mc-sub mc-down">5.4%</div>
+          </div>
+          <div class="metric-card">
+            <div class="mc-label">Late arrivals</div>
+            <div class="mc-val">30</div>
+            <div class="mc-sub" style="color: var(--color-text-tertiary)">
+              3.5%
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="mc-label">This week avg</div>
+            <div class="mc-val">89%</div>
+            <div class="mc-sub mc-down">
+              <i class="ti ti-arrow-down" style="font-size: 10px"></i> 2% vs
+              last week
+            </div>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">June 2026 attendance calendar — JSS 2A</div>
+            <div style="margin-bottom: 10px">
+              <div class="att-grid">
+                <div class="att-hdr">Mon</div>
+                <div class="att-hdr">Tue</div>
+                <div class="att-hdr">Wed</div>
+                <div class="att-hdr">Thu</div>
+                <div class="att-hdr">Fri</div>
+                <div class="att-hdr">Sat</div>
+                <div class="att-hdr">Sun</div>
+                <div class="att-cell att-h"></div>
+                <div class="att-cell att-h"></div>
+                <div class="att-cell att-p">P</div>
+                <div class="att-cell att-p">P</div>
+                <div class="att-cell att-p">P</div>
+                <div class="att-cell att-h"></div>
+                <div class="att-cell att-h"></div>
+                <div class="att-cell att-p">P</div>
+                <div class="att-cell att-a">A</div>
+                <div class="att-cell att-p">P</div>
+                <div class="att-cell att-l">L</div>
+                <div class="att-cell att-p">P</div>
+                <div class="att-cell att-h"></div>
+                <div class="att-cell att-h"></div>
+                <div class="att-cell att-p">P</div>
+                <div class="att-cell att-p">P</div>
+                <div class="att-cell att-p">P</div>
+                <div class="att-cell att-p">P</div>
+                <div class="att-cell att-a">A</div>
+                <div class="att-cell att-h"></div>
+                <div class="att-cell att-h"></div>
+                <div class="att-cell att-l">L</div>
+                <div class="att-cell att-p">P</div>
+                <div class="att-cell att-p">P</div>
+                <div class="att-cell att-p">P</div>
+                <div class="att-cell att-p">P</div>
+                <div class="att-cell att-h"></div>
+                <div class="att-cell att-h"></div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 12px; font-size: 11px">
+              <span><span class="pill pill-green">P</span> Present</span>
+              <span><span class="pill pill-red">A</span> Absent</span>
+              <span><span class="pill pill-amber">L</span> Late</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Attendance by class</div>
+            <div class="chart-wrap" style="height: 220px">
+              <canvas
+                id="attChart"
+                role="img"
+                aria-label="Horizontal bar chart showing attendance rate per class"
+                >Attendance rates per class level.</canvas
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEES -->
+      <div class="adm-panel" id="panel-fees">
+        <div class="fee-summary">
+          <div class="fee-card">
+            <div class="fc-lbl">Total billed</div>
+            <div class="fc-val">₦23.6M</div>
+          </div>
+          <div class="fee-card">
+            <div class="fc-lbl">Collected</div>
+            <div class="fc-val" style="color: #27500a">₦18.4M</div>
+          </div>
+          <div class="fee-card">
+            <div class="fc-lbl">Outstanding</div>
+            <div class="fc-val" style="color: #791f1f">₦5.2M</div>
+          </div>
+        </div>
+        <div class="action-bar">
+          <div class="action-bar-left">
+            <button class="adm-btn adm-btn-primary">
+              <i class="ti ti-plus"></i>Record payment
+            </button>
+            <button class="adm-btn">
+              <i class="ti ti-download"></i>Export report
+            </button>
+          </div>
+          <div class="adm-filter">
+            <select aria-label="Filter by term">
+              <option>2025/26 Term 3</option>
+              <option>2025/26 Term 2</option>
+              <option>2025/26 Term 1</option>
+            </select>
+          </div>
+        </div>
+        <div class="card" style="padding: 0">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th style="width: 26%">Student</th>
+                <th>Class</th>
+                <th>Amount due</th>
+                <th>Amount paid</th>
+                <th>Balance</th>
+                <th>Last payment</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="td-flex">
+                    <div class="ava ava-blue">AO</div>
+                    Adaeze Okonkwo
+                  </div>
+                </td>
+                <td>JSS 1</td>
+                <td>₦85,000</td>
+                <td>₦85,000</td>
+                <td>₦0</td>
+                <td>15 Apr</td>
+                <td><span class="pill pill-green">Paid</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="td-flex">
+                    <div class="ava ava-amber">DM</div>
+                    Daniel Musa
+                  </div>
+                </td>
+                <td>SS 2</td>
+                <td>₦105,000</td>
+                <td>₦60,000</td>
+                <td>₦45,000</td>
+                <td>1 May</td>
+                <td><span class="pill pill-amber">Partial</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="td-flex">
+                    <div class="ava ava-teal">FE</div>
+                    Favour Eze
+                  </div>
+                </td>
+                <td>SS 3</td>
+                <td>₦105,000</td>
+                <td>₦105,000</td>
+                <td>₦0</td>
+                <td>10 Apr</td>
+                <td><span class="pill pill-green">Paid</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="td-flex">
+                    <div class="ava ava-purple">GA</div>
+                    Gabriel Adeyemi
+                  </div>
+                </td>
+                <td>Pry 5</td>
+                <td>₦65,000</td>
+                <td>₦0</td>
+                <td>₦65,000</td>
+                <td>—</td>
+                <td><span class="pill pill-red">Unpaid</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="td-flex">
+                    <div class="ava ava-coral">HI</div>
+                    Hope Igwe
+                  </div>
+                </td>
+                <td>JSS 3</td>
+                <td>₦85,000</td>
+                <td>₦85,000</td>
+                <td>₦0</td>
+                <td>12 Apr</td>
+                <td><span class="pill pill-green">Paid</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ADMISSIONS -->
+      <div class="adm-panel" id="panel-admissions">
+        <div class="action-bar">
+          <div class="action-bar-left">
+            <button class="adm-btn adm-btn-primary">
+              <i class="ti ti-plus"></i>New application
+            </button>
+          </div>
+          <div class="adm-filter">
+            <select aria-label="Filter by term">
+              <option>2026/27 Intake</option>
+              <option>2025/26 Intake</option>
+            </select>
+          </div>
+        </div>
+        <div class="kanban">
+          <div class="kanban-col">
+            <div class="kanban-col-hdr">
+              Enquiry <span class="kcount">4</span>
+            </div>
+            <div class="kcard">
+              <div class="kcard-name">Tolu Adebisi</div>
+              <div class="kcard-meta">Pry 1 · Parent contacted</div>
+            </div>
+            <div class="kcard">
+              <div class="kcard-name">Sani Umar</div>
+              <div class="kcard-meta">JSS 1 · Form requested</div>
+            </div>
+            <div class="kcard">
+              <div class="kcard-name">Amina Bello</div>
+              <div class="kcard-meta">Nursery · Site visit done</div>
+            </div>
+            <div class="kcard">
+              <div class="kcard-name">Peter Obi Jr.</div>
+              <div class="kcard-meta">SS 2 · Enquiry call</div>
+            </div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-hdr">
+              Applied <span class="kcount">3</span>
+            </div>
+            <div class="kcard">
+              <div class="kcard-name">Emeka Yusuf</div>
+              <div class="kcard-meta">JSS 2 · Docs submitted</div>
+            </div>
+            <div class="kcard">
+              <div class="kcard-name">Ngozi Anih</div>
+              <div class="kcard-meta">Pry 3 · Form complete</div>
+            </div>
+            <div class="kcard">
+              <div class="kcard-name">Dayo Falola</div>
+              <div class="kcard-meta">SS 1 · Awaiting payment</div>
+            </div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-hdr">
+              Assessed <span class="kcount">2</span>
+            </div>
+            <div class="kcard">
+              <div class="kcard-name">Bright Ibrahim</div>
+              <div class="kcard-meta">Pry 4 · Test: 78%</div>
+            </div>
+            <div class="kcard">
+              <div class="kcard-name">Lara Fashola</div>
+              <div class="kcard-meta">JSS 3 · Test: 65%</div>
+            </div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-hdr">
+              Enrolled <span class="kcount">5</span>
+            </div>
+            <div class="kcard">
+              <div class="kcard-name">Adaeze Okonkwo</div>
+              <div class="kcard-meta">JSS 1 · Starts Sep 2026</div>
+            </div>
+            <div class="kcard">
+              <div class="kcard-name">Chisom Nwosu</div>
+              <div class="kcard-meta">SS 1 · Starts Sep 2026</div>
+            </div>
+            <div class="kcard">
+              <div class="kcard-name">Moses Eze</div>
+              <div class="kcard-meta">Pry 2 · Active</div>
+            </div>
+            <div class="kcard">
+              <div class="kcard-name">Deborah Wike</div>
+              <div class="kcard-meta">Nursery · Active</div>
+            </div>
+            <div class="kcard">
+              <div class="kcard-name">Tunde Bakare</div>
+              <div class="kcard-meta">JSS 2 · Active</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EVENTS -->
+      <div class="adm-panel" id="panel-events">
+        <div class="action-bar">
+          <div class="action-bar-left">
+            <button class="adm-btn adm-btn-primary">
+              <i class="ti ti-plus"></i>Create event
+            </button>
+          </div>
+        </div>
+        <div class="card" style="padding: 0">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th style="width: 30%">Event</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Venue</th>
+                <th>Category</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Inter-House Praise Night</td>
+                <td>14 Jul 2026</td>
+                <td>6:00 PM</td>
+                <td>School Hall</td>
+                <td>
+                  <span
+                    class="pill pill-purple"
+                    style="background: #eeedfe; color: #3c3489"
+                    >Worship</span
+                  >
+                </td>
+                <td><span class="pill pill-green">Upcoming</span></td>
+              </tr>
+              <tr>
+                <td>End of Term Examinations</td>
+                <td>22 Jul 2026</td>
+                <td>8:00 AM</td>
+                <td>Classrooms</td>
+                <td><span class="pill pill-blue">Academic</span></td>
+                <td><span class="pill pill-green">Upcoming</span></td>
+              </tr>
+              <tr>
+                <td>Annual Prize-Giving Day</td>
+                <td>2 Aug 2026</td>
+                <td>10:00 AM</td>
+                <td>Assembly Hall</td>
+                <td><span class="pill pill-amber">Community</span></td>
+                <td><span class="pill pill-green">Upcoming</span></td>
+              </tr>
+              <tr>
+                <td>Parent-Teacher Conference</td>
+                <td>25 Jun 2026</td>
+                <td>9:00 AM</td>
+                <td>Classrooms</td>
+                <td><span class="pill pill-blue">Academic</span></td>
+                <td><span class="pill pill-gray">Draft</span></td>
+              </tr>
+              <tr>
+                <td>Sports Day</td>
+                <td>10 May 2026</td>
+                <td>8:00 AM</td>
+                <td>Sports Field</td>
+                <td>
+                  <span
+                    class="pill pill-green"
+                    style="background: #eaf3de; color: #27500a"
+                    >Sports</span
+                  >
+                </td>
+                <td><span class="pill pill-gray">Past</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- NEWS -->
+      <div class="adm-panel" id="panel-news">
+        <div class="action-bar">
+          <div class="action-bar-left">
+            <button class="adm-btn adm-btn-primary">
+              <i class="ti ti-plus"></i>New post
+            </button>
+          </div>
+        </div>
+        <div class="card" style="padding: 0">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th style="width: 40%">Title</th>
+                <th>Author</th>
+                <th>Date</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Students sweep Regional Science Olympiad</td>
+                <td>Admin</td>
+                <td>2 Jun 2026</td>
+                <td><span class="pill pill-blue">Achievement</span></td>
+                <td><span class="pill pill-green">Published</span></td>
+                <td>
+                  <button
+                    class="adm-btn"
+                    style="padding: 4px 8px; font-size: 11px"
+                  >
+                    <i class="ti ti-edit" style="font-size: 12px"></i>
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>New ICT Lab Commissioned</td>
+                <td>Principal</td>
+                <td>18 May 2026</td>
+                <td><span class="pill pill-gray">Facilities</span></td>
+                <td><span class="pill pill-green">Published</span></td>
+                <td>
+                  <button
+                    class="adm-btn"
+                    style="padding: 4px 8px; font-size: 11px"
+                  >
+                    <i class="ti ti-edit" style="font-size: 12px"></i>
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>100% WAEC Distinction for Set 2025</td>
+                <td>Academic Dept</td>
+                <td>10 Apr 2026</td>
+                <td><span class="pill pill-blue">Achievement</span></td>
+                <td><span class="pill pill-green">Published</span></td>
+                <td>
+                  <button
+                    class="adm-btn"
+                    style="padding: 4px 8px; font-size: 11px"
+                  >
+                    <i class="ti ti-edit" style="font-size: 12px"></i>
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>New Term Admissions Now Open</td>
+                <td>Admin</td>
+                <td>1 Jun 2026</td>
+                <td><span class="pill pill-amber">Admissions</span></td>
+                <td><span class="pill pill-amber">Draft</span></td>
+                <td>
+                  <button
+                    class="adm-btn"
+                    style="padding: 4px 8px; font-size: 11px"
+                  >
+                    <i class="ti ti-edit" style="font-size: 12px"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="adm-panel" id="panel-settings">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">School information</div>
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <div>
+                <label
+                  style="
+                    font-size: 11px;
+                    color: var(--color-text-secondary);
+                    display: block;
+                    margin-bottom: 4px;
+                  "
+                  >School name</label
+                ><input
+                  type="text"
+                  value="Rock of Ages Christian School"
+                  style="
+                    width: 100%;
+                    height: 32px;
+                    padding: 0 10px;
+                    border: 0.5px solid var(--color-border-tertiary);
+                    border-radius: var(--border-radius-md);
+                    background: var(--color-background-secondary);
+                    color: var(--color-text-primary);
+                    font-family: inherit;
+                    font-size: 12px;
+                  "
+                />
+              </div>
+              <div>
+                <label
+                  style="
+                    font-size: 11px;
+                    color: var(--color-text-secondary);
+                    display: block;
+                    margin-bottom: 4px;
+                  "
+                  >Address</label
+                ><input
+                  type="text"
+                  value="12 Grace Avenue, Gwarimpa, Abuja"
+                  style="
+                    width: 100%;
+                    height: 32px;
+                    padding: 0 10px;
+                    border: 0.5px solid var(--color-border-tertiary);
+                    border-radius: var(--border-radius-md);
+                    background: var(--color-background-secondary);
+                    color: var(--color-text-primary);
+                    font-family: inherit;
+                    font-size: 12px;
+                  "
+                />
+              </div>
+              <div>
+                <label
+                  style="
+                    font-size: 11px;
+                    color: var(--color-text-secondary);
+                    display: block;
+                    margin-bottom: 4px;
+                  "
+                  >Phone</label
+                ><input
+                  type="text"
+                  value="+234 803 000 0000"
+                  style="
+                    width: 100%;
+                    height: 32px;
+                    padding: 0 10px;
+                    border: 0.5px solid var(--color-border-tertiary);
+                    border-radius: var(--border-radius-md);
+                    background: var(--color-background-secondary);
+                    color: var(--color-text-primary);
+                    font-family: inherit;
+                    font-size: 12px;
+                  "
+                />
+              </div>
+              <div>
+                <label
+                  style="
+                    font-size: 11px;
+                    color: var(--color-text-secondary);
+                    display: block;
+                    margin-bottom: 4px;
+                  "
+                  >Email</label
+                ><input
+                  type="text"
+                  value="info@rockofagesschool.edu.ng"
+                  style="
+                    width: 100%;
+                    height: 32px;
+                    padding: 0 10px;
+                    border: 0.5px solid var(--color-border-tertiary);
+                    border-radius: var(--border-radius-md);
+                    background: var(--color-background-secondary);
+                    color: var(--color-text-primary);
+                    font-family: inherit;
+                    font-size: 12px;
+                  "
+                />
+              </div>
+              <div>
+                <label
+                  style="
+                    font-size: 11px;
+                    color: var(--color-text-secondary);
+                    display: block;
+                    margin-bottom: 4px;
+                  "
+                  >Current academic term</label
+                ><select
+                  style="
+                    width: 100%;
+                    height: 32px;
+                    padding: 0 10px;
+                    border: 0.5px solid var(--color-border-tertiary);
+                    border-radius: var(--border-radius-md);
+                    background: var(--color-background-secondary);
+                    color: var(--color-text-primary);
+                    font-family: inherit;
+                    font-size: 12px;
+                  "
+                >
+                  <option>2025/26 — Third Term</option>
+                  <option>2026/27 — First Term</option>
+                </select>
+              </div>
+              <button
+                class="adm-btn adm-btn-primary"
+                style="align-self: flex-start"
+              >
+                <i class="ti ti-check"></i>Save changes
+              </button>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <div class="card">
+              <div class="card-title">Admin users</div>
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Principal Admin</td>
+                    <td>Super Admin</td>
+                    <td><span class="pill pill-green">Active</span></td>
+                  </tr>
+                  <tr>
+                    <td>Mrs. Funke Coker</td>
+                    <td>Vice Principal</td>
+                    <td><span class="pill pill-green">Active</span></td>
+                  </tr>
+                  <tr>
+                    <td>Mrs. Ruth Agbo</td>
+                    <td>Accounts</td>
+                    <td><span class="pill pill-green">Active</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card">
+              <div class="card-title">Fee structure — 2025/26</div>
+              <table class="adm-table">
+                <thead>
+                  <tr>
+                    <th>Level</th>
+                    <th>Per term</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Nursery</td>
+                    <td>₦55,000</td>
+                  </tr>
+                  <tr>
+                    <td>Primary</td>
+                    <td>₦65,000</td>
+                  </tr>
+                  <tr>
+                    <td>JSS</td>
+                    <td>₦85,000</td>
+                  </tr>
+                  <tr>
+                    <td>SSS</td>
+                    <td>₦105,000</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+  function showPanel(id, el) {
+    document
+      .querySelectorAll(".adm-panel")
+      .forEach((p) => p.classList.remove("active"));
+    document
+      .querySelectorAll(".adm-nav a")
+      .forEach((a) => a.classList.remove("active"));
+    document.getElementById("panel-" + id).classList.add("active");
+    el.classList.add("active");
+    const titles = {
+      dashboard: "Dashboard",
+      students: "Students",
+      staff: "Staff",
+      classes: "Classes & Grades",
+      attendance: "Attendance",
+      fees: "Fees & Payments",
+      admissions: "Admissions",
+      events: "Events",
+      news: "News",
+      settings: "Settings",
+    };
+    document.getElementById("panel-title").textContent = titles[id] || id;
+  }
+
+  const isDark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const txtColor = isDark ? "rgba(255,255,255,0.6)" : "rgba(0,0,0,0.5)";
+  const gridColor = isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.06)";
+
+  new Chart(document.getElementById("enrolChart"), {
+    type: "bar",
+    data: {
+      labels: ["Nursery", "Pry 1-3", "Pry 4-6", "JSS", "SSS"],
+      datasets: [
+        {
+          label: "Students",
+          data: [48, 210, 180, 195, 214],
+          backgroundColor: "#185FA5",
+          borderRadius: 4,
+          barPercentage: 0.6,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          grid: { color: gridColor },
+          ticks: { color: txtColor, font: { size: 11 } },
+        },
+        y: {
+          grid: { color: gridColor },
+          ticks: { color: txtColor, font: { size: 11 } },
+        },
+      },
+    },
+  });
+
+  new Chart(document.getElementById("feeDonut"), {
+    type: "doughnut",
+    data: {
+      labels: ["Paid", "Partial", "Unpaid"],
+      datasets: [
+        {
+          data: [65, 22, 13],
+          backgroundColor: ["#639922", "#EF9F27", "#E24B4A"],
+          borderWidth: 0,
+          hoverOffset: 4,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "68%",
+      plugins: { legend: { display: false } },
+    },
+  });
+
+  new Chart(document.getElementById("attChart"), {
+    type: "bar",
+    data: {
+      labels: ["Nursery", "Primary", "JSS", "SSS"],
+      datasets: [
+        {
+          label: "Attendance %",
+          data: [94, 91, 89, 93],
+          backgroundColor: ["#639922", "#639922", "#EF9F27", "#639922"],
+          borderRadius: 4,
+          barPercentage: 0.55,
+        },
+      ],
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          min: 0,
+          max: 100,
+          grid: { color: gridColor },
+          ticks: {
+            color: txtColor,
+            font: { size: 11 },
+            callback: (v) => v + "%",
+          },
+        },
+        y: {
+          grid: { display: false },
+          ticks: { color: txtColor, font: { size: 11 } },
+        },
+      },
+    },
+  });
+</script>

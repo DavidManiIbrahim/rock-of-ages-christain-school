@@ -1,0 +1,574 @@
+
+<link rel="stylesheet" href="assets/styles.css">
+<script src="assets/db.js"></script>
+<script src="assets/app.js" defer></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--navy:#0a1f44;--gold:#c8972a;--gold-lt:#f0c85a;--sidebar-w:196px;}
+.bur{display:flex;min-height:960px;background:var(--color-background-tertiary);font-size:13px;color:var(--color-text-primary);}
+.bur-side{width:var(--sidebar-w);background:var(--navy);display:flex;flex-direction:column;flex-shrink:0;}
+.bur-logo{padding:16px 14px 12px;border-bottom:0.5px solid rgba(255,255,255,0.08);}
+.bur-cross{width:20px;height:20px;position:relative;display:inline-block;vertical-align:middle;margin-right:8px;}
+.bur-cross::before,.bur-cross::after{content:'';position:absolute;background:var(--gold);border-radius:2px;}
+.bur-cross::before{width:4px;height:20px;left:8px;top:0;}
+.bur-cross::after{width:20px;height:4px;left:0;top:8px;}
+.bur-logo-text{display:inline-block;vertical-align:middle;font-size:11px;font-weight:500;color:#fff;line-height:1.3;}
+.bur-logo-text span{display:block;font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:0.1em;text-transform:uppercase;}
+.bur-nav{flex:1;padding:8px 0;}
+.bur-nav-sec{padding:12px 14px 3px;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.28);font-weight:500;}
+.bur-nav a{display:flex;align-items:center;gap:8px;padding:8px 14px;color:rgba(255,255,255,0.58);text-decoration:none;font-size:12px;cursor:pointer;transition:background 0.13s,color 0.13s;}
+.bur-nav a:hover{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.9);}
+.bur-nav a.active{background:rgba(200,151,42,0.18);color:var(--gold-lt);}
+.bur-nav a i{font-size:15px;width:16px;flex-shrink:0;}
+.bur-user{padding:11px 14px;border-top:0.5px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:8px;}
+.bur-ava{width:28px;height:28px;border-radius:50%;background:rgba(200,151,42,0.22);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:var(--gold-lt);}
+.bur-user-info p{font-size:11px;color:#fff;font-weight:500;}
+.bur-user-info span{font-size:10px;color:rgba(255,255,255,0.38);}
+.bur-main{flex:1;display:flex;flex-direction:column;min-width:0;}
+.bur-topbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:0 18px;height:50px;display:flex;align-items:center;justify-content:space-between;}
+.bur-topbar h1{font-size:14px;font-weight:500;}
+.bur-topbar-right{display:flex;align-items:center;gap:8px;}
+.bur-search{display:flex;align-items:center;gap:5px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:0 9px;height:28px;}
+.bur-search input{border:none;background:transparent;outline:none;font-size:12px;color:var(--color-text-primary);width:150px;}
+.bur-search input::placeholder{color:var(--color-text-tertiary);}
+.bur-search i{font-size:13px;color:var(--color-text-tertiary);}
+.icon-btn{width:28px;height:28px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--color-text-secondary);}
+.icon-btn:hover{background:var(--color-background-secondary);}
+.icon-btn i{font-size:14px;}
+.nb{position:relative;}
+.nb::after{content:'3';position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:#E24B4A;font-size:8px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:500;}
+.bur-body{flex:1;padding:18px;}
+.bur-panel{display:none;}
+.bur-panel.active{display:block;}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.mc{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:13px;}
+.mc-lbl{font-size:11px;color:var(--color-text-secondary);margin-bottom:5px;}
+.mc-val{font-size:21px;font-weight:500;line-height:1;}
+.mc-sub{font-size:11px;margin-top:4px;}
+.up{color:#27500A;} .dn{color:#791F1F;} .muted{color:var(--color-text-tertiary);}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px;}
+.card-hdr{font-size:13px;font-weight:500;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;}
+.card-hdr a{font-size:11px;font-weight:400;color:var(--color-text-secondary);cursor:pointer;text-decoration:none;}
+.two-col{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;margin-bottom:12px;}
+.three-col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px;}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;}
+.tbl th{text-align:left;padding:5px 10px;font-size:10px;letter-spacing:0.07em;text-transform:uppercase;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);font-weight:500;}
+.tbl td{padding:9px 10px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:middle;}
+.tbl tr:last-child td{border:none;}
+.tbl tr:hover td{background:var(--color-background-secondary);}
+.pill{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:500;}
+.pg{background:#EAF3DE;color:#27500A;} .pa{background:#FAEEDA;color:#633806;} .pr{background:#FCEBEB;color:#791F1F;} .pb{background:#E6F1FB;color:#0C447C;} .pp{background:#EEEDFE;color:#3C3489;} .pgr{background:#F1EFE8;color:#444441;}
+.ava{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0;}
+.av1{background:#E6F1FB;color:#0C447C;} .av2{background:#E1F5EE;color:#085041;} .av3{background:#FAEEDA;color:#633806;} .av4{background:#EEEDFE;color:#3C3489;} .av5{background:#FAECE7;color:#712B13;} .av6{background:#FBEAF0;color:#72243E;}
+.td-f{display:flex;align-items:center;gap:8px;}
+.ab-bar{display:flex;align-items:center;gap:8px;}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;cursor:pointer;font-size:12px;color:var(--color-text-primary);font-family:inherit;transition:background 0.13s;}
+.btn:hover{background:var(--color-background-secondary);}
+.btn-p{background:#0a1f44;color:#fff;border-color:#0a1f44;}
+.btn-p:hover{background:#122850;color:#fff;}
+.btn i{font-size:13px;}
+.ab-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px;}
+.ab-left{display:flex;gap:8px;}
+.sel-wrap select{height:28px;padding:0 8px;font-size:12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);color:var(--color-text-primary);font-family:inherit;cursor:pointer;}
+.prog-row{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+.prog-lbl{width:80px;font-size:11px;color:var(--color-text-secondary);flex-shrink:0;}
+.prog-track{flex:1;height:6px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:3px;}
+.prog-val{width:36px;text-align:right;font-size:11px;font-weight:500;}
+.rcpt-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px;font-size:12px;}
+.rcpt-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.rcpt-row:last-child{border:none;font-weight:500;}
+.rcpt-hdr{text-align:center;margin-bottom:12px;}
+.rcpt-hdr p{font-size:11px;color:var(--color-text-secondary);}
+.rcpt-hdr h3{font-size:14px;font-weight:500;}
+.expense-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.expense-item:last-child{border:none;}
+.exp-icon{width:32px;height:32px;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.exp-info{flex:1;}
+.exp-info p{font-size:12px;font-weight:500;}
+.exp-info span{font-size:11px;color:var(--color-text-secondary);}
+.exp-amt{font-size:13px;font-weight:500;}
+.reminder-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.reminder-item:last-child{border:none;}
+.rem-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.rem-info{flex:1;}
+.rem-info p{font-size:12px;font-weight:500;}
+.rem-info span{font-size:11px;color:var(--color-text-secondary);}
+.ledger-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px;}
+.ledger-row:last-child{border:none;}
+.led-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.led-info{flex:1;}
+.led-info p{font-weight:500;font-size:12px;}
+.led-info span{font-size:11px;color:var(--color-text-secondary);}
+.led-cr{color:#27500A;font-weight:500;}
+.led-dr{color:#791F1F;font-weight:500;}
+.modal-wrap{background:rgba(0,0,0,0.35);border-radius:var(--border-radius-lg);padding:30px;display:flex;align-items:center;justify-content:center;min-height:420px;margin-top:12px;}
+.modal{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:20px;width:100%;max-width:420px;}
+.modal h3{font-size:14px;font-weight:500;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+.form-grp{margin-bottom:11px;}
+.form-grp label{display:block;font-size:11px;color:var(--color-text-secondary);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.06em;}
+.form-grp input,.form-grp select,.form-grp textarea{width:100%;height:32px;padding:0 10px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary);font-family:inherit;font-size:12px;outline:none;}
+.form-grp textarea{height:60px;padding:8px 10px;resize:none;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
+</style>
+
+<h2 style="position:absolute;left:-9999px;">Rock of Ages — Bursar Portal</h2>
+
+<div class="bur">
+  <aside class="bur-side">
+    <div class="bur-logo">
+      <div class="bur-cross" aria-hidden="true"></div>
+      <div class="bur-logo-text" style="display:inline-block;vertical-align:middle;">Rock of Ages<span>Bursar Portal</span></div>
+    </div>
+    <nav class="bur-nav">
+      <div class="bur-nav-sec">Overview</div>
+      <a class="active" onclick="show('overview',this)" href="#"><i class="ti ti-layout-dashboard" aria-hidden="true"></i>Dashboard</a>
+      <div class="bur-nav-sec">Fees</div>
+      <a onclick="show('collect',this)" href="#"><i class="ti ti-cash" aria-hidden="true"></i>Collect payment</a>
+      <a onclick="show('ledger',this)" href="#"><i class="ti ti-list-details" aria-hidden="true"></i>Payment ledger</a>
+      <a onclick="show('outstanding',this)" href="#"><i class="ti ti-alert-circle" aria-hidden="true"></i>Outstanding fees</a>
+      <a onclick="show('receipts',this)" href="#"><i class="ti ti-receipt" aria-hidden="true"></i>Receipts</a>
+      <div class="bur-nav-sec">Finance</div>
+      <a onclick="show('income',this)" href="#"><i class="ti ti-trending-up" aria-hidden="true"></i>Income & expenses</a>
+      <a onclick="show('budget',this)" href="#"><i class="ti ti-chart-pie" aria-hidden="true"></i>Budget tracker</a>
+      <a onclick="show('reports',this)" href="#"><i class="ti ti-file-analytics" aria-hidden="true"></i>Reports</a>
+      <div class="bur-nav-sec">Admin</div>
+      <a onclick="show('reminders',this)" href="#"><i class="ti ti-bell" aria-hidden="true"></i>Fee reminders</a>
+      <a onclick="show('feestructure',this)" href="#"><i class="ti ti-settings" aria-hidden="true"></i>Fee structure</a>
+    </nav>
+    <div class="bur-user">
+      <div class="bur-ava">RA</div>
+      <div class="bur-user-info"><p>Mrs. Ruth Agbo</p><span>Bursar</span></div>
+    </div>
+  </aside>
+
+  <div class="bur-main">
+    <div class="bur-topbar">
+      <h1 id="bur-title">Dashboard</h1>
+      <div class="bur-topbar-right">
+        <div class="bur-search"><i class="ti ti-search" aria-hidden="true"></i><input type="text" placeholder="Search student, receipt no…"></div>
+        <button class="icon-btn nb" aria-label="Notifications" style="position:relative;"><i class="ti ti-bell" aria-hidden="true"></i></button>
+        <button class="icon-btn" aria-label="Download report"><i class="ti ti-download" aria-hidden="true"></i></button>
+      </div>
+    </div>
+
+    <div class="bur-body">
+
+      <!-- DASHBOARD -->
+      <div class="bur-panel active" id="p-overview">
+        <div class="metrics">
+          <div class="mc"><div class="mc-lbl">Total billed (term 3)</div><div class="mc-val">₦23.6M</div><div class="mc-sub muted">847 students</div></div>
+          <div class="mc"><div class="mc-lbl">Collected</div><div class="mc-val">₦18.4M</div><div class="mc-sub up"><i class="ti ti-arrow-up" style="font-size:10px"></i> 78% of target</div></div>
+          <div class="mc"><div class="mc-lbl">Outstanding</div><div class="mc-val">₦5.2M</div><div class="mc-sub dn">110 students</div></div>
+          <div class="mc"><div class="mc-lbl">This week received</div><div class="mc-val">₦840K</div><div class="mc-sub up"><i class="ti ti-arrow-up" style="font-size:10px"></i> 12 payments</div></div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-hdr">Monthly collections — 2025/26 <a>View all</a></div>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px;font-size:11px;color:var(--color-text-secondary);">
+              <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#185FA5;display:inline-block;"></span>Collected</span>
+              <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#E24B4A;display:inline-block;"></span>Target</span>
+            </div>
+            <div style="position:relative;width:100%;height:200px;"><canvas id="collChart" role="img" aria-label="Monthly fee collections vs target bar chart for 2025/26">Monthly collections Jan–Jun 2026.</canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr">Payment status breakdown</div>
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div style="position:relative;width:130px;height:130px;flex-shrink:0;"><canvas id="statusDonut" role="img" aria-label="Donut chart: 65% paid, 22% partial, 13% unpaid">65 paid, 22 partial, 13 unpaid.</canvas></div>
+              <div style="display:flex;flex-direction:column;gap:7px;font-size:12px;">
+                <div style="display:flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:2px;background:#639922;display:inline-block;"></span>Paid — 65%</div>
+                <div style="display:flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:2px;background:#EF9F27;display:inline-block;"></span>Partial — 22%</div>
+                <div style="display:flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:2px;background:#E24B4A;display:inline-block;"></span>Unpaid — 13%</div>
+              </div>
+            </div>
+            <div style="margin-top:14px;">
+              <div class="prog-row"><div class="prog-lbl">Nursery</div><div class="prog-track"><div class="prog-fill" style="width:88%;background:#639922;"></div></div><div class="prog-val up">88%</div></div>
+              <div class="prog-row"><div class="prog-lbl">Primary</div><div class="prog-track"><div class="prog-fill" style="width:82%;background:#639922;"></div></div><div class="prog-val up">82%</div></div>
+              <div class="prog-row"><div class="prog-lbl">JSS</div><div class="prog-track"><div class="prog-fill" style="width:74%;background:#EF9F27;"></div></div><div class="prog-val pa" style="color:#633806;">74%</div></div>
+              <div class="prog-row"><div class="prog-lbl">SSS</div><div class="prog-track"><div class="prog-fill" style="width:71%;background:#EF9F27;"></div></div><div class="prog-val pa" style="color:#633806;">71%</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="card" style="padding:0;">
+            <div class="card-hdr" style="padding:14px 14px 0;">Recent payments <a>See all</a></div>
+            <table class="tbl">
+              <thead><tr><th style="width:30%">Student</th><th>Receipt</th><th>Amount</th><th>Date</th><th>Method</th></tr></thead>
+              <tbody id="payments-tbody">
+                <!-- payments will be rendered from IndexedDB -->
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-hdr">Top outstanding (by amount)</div>
+            <div>
+              <div class="reminder-item"><div class="rem-dot" style="background:#E24B4A;"></div><div class="rem-info"><p>Gabriel Adeyemi (Pry 5)</p><span>₦65,000 — 0 payments</span></div><span class="pill pr">Unpaid</span></div>
+              <div class="reminder-item"><div class="rem-dot" style="background:#EF9F27;"></div><div class="rem-info"><p>Daniel Musa (SS 2)</p><span>₦45,000 balance</span></div><span class="pill pa">Partial</span></div>
+              <div class="reminder-item"><div class="rem-dot" style="background:#EF9F27;"></div><div class="rem-info"><p>Kingsley Abubakar (SS 1)</p><span>₦52,500 balance</span></div><span class="pill pa">Partial</span></div>
+              <div class="reminder-item"><div class="rem-dot" style="background:#E24B4A;"></div><div class="rem-info"><p>Tunde Bakare (JSS 2)</p><span>₦85,000 — 0 payments</span></div><span class="pill pr">Unpaid</span></div>
+              <div class="reminder-item"><div class="rem-dot" style="background:#E24B4A;"></div><div class="rem-info"><p>Amaka Osei (JSS 3)</p><span>₦85,000 — 0 payments</span></div><span class="pill pr">Unpaid</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLLECT PAYMENT -->
+      <div class="bur-panel" id="p-collect">
+        <div class="modal-wrap">
+          <div class="modal">
+            <h3><span><i class="ti ti-cash" style="font-size:15px;margin-right:6px;" aria-hidden="true"></i>Record fee payment</span></h3>
+            <div class="form-row">
+              <div class="form-grp"><label>Student ID / name</label><input type="text" placeholder="Search student…" id="cp-student"></div>
+              <div class="form-grp"><label>Class</label><select><option>Auto-fill</option><option>JSS 1</option><option>JSS 2</option><option>SS 1</option><option>Pry 4</option></select></div>
+            </div>
+            <div class="form-row">
+              <div class="form-grp"><label>Term</label><select><option>2025/26 Term 3</option><option>2025/26 Term 2</option><option>2026/27 Term 1</option></select></div>
+              <div class="form-grp"><label>Fee type</label><select><option>School fees</option><option>Development levy</option><option>Exam fees</option><option>Uniform</option><option>Books</option></select></div>
+            </div>
+            <div class="form-row">
+              <div class="form-grp"><label>Amount paid (₦)</label><input type="number" placeholder="0.00" id="cp-amount"></div>
+              <div class="form-grp"><label>Payment method</label><select id="cp-method"><option>Cash</option><option>Bank transfer</option><option>POS</option><option>Cheque</option></select></div>
+            </div>
+            <div class="form-row">
+              <div class="form-grp"><label>Date</label><input type="date" id="cp-date"></div>
+              <div class="form-grp"><label>Transaction ref</label><input type="text" placeholder="Optional" id="cp-ref"></div>
+            </div>
+            <div class="form-grp"><label>Notes</label><textarea placeholder="e.g. Part payment — balance next week"></textarea></div>
+            <div class="form-actions">
+              <button class="btn">Clear</button>
+              <button class="btn btn-p" onclick="recordPayment()"><i class="ti ti-check"></i>Record &amp; print receipt</button>
+            </div>
+            <div id="cp-success" style="display:none;margin-top:12px;background:#EAF3DE;border-radius:var(--border-radius-md);padding:10px 12px;font-size:12px;color:#27500A;display:flex;align-items:center;gap:6px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAYMENT LEDGER -->
+      <div class="bur-panel" id="p-ledger">
+        <div class="ab-bar">
+          <div class="ab-left">
+            <button class="btn btn-p"><i class="ti ti-download"></i>Export CSV</button>
+            <button class="btn"><i class="ti ti-printer"></i>Print</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <div class="sel-wrap"><select><option>All classes</option><option>JSS</option><option>SSS</option><option>Primary</option></select></div>
+            <div class="sel-wrap"><select><option>All methods</option><option>Cash</option><option>Transfer</option><option>POS</option></select></div>
+            <div class="sel-wrap"><select><option>Term 3 2025/26</option><option>Term 2</option><option>Term 1</option></select></div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div class="ledger-row"><div class="led-icon" style="background:#EAF3DE;color:#27500A;"><i class="ti ti-arrow-down" style="font-size:13px;"></i></div><div class="led-info"><p>Adaeze Okonkwo — JSS 1A</p><span>2 Jun 2026 · Cash · RCT-2026-0441</span></div><div class="led-cr">+₦85,000</div></div>
+            <div class="ledger-row"><div class="led-icon" style="background:#EAF3DE;color:#27500A;"><i class="ti ti-arrow-down" style="font-size:13px;"></i></div><div class="led-info"><p>Favour Eze — SS 3A</p><span>1 Jun 2026 · Transfer · RCT-2026-0440</span></div><div class="led-cr">+₦105,000</div></div>
+            <div class="ledger-row"><div class="led-icon" style="background:#EAF3DE;color:#27500A;"><i class="ti ti-arrow-down" style="font-size:13px;"></i></div><div class="led-info"><p>Hope Igwe — JSS 3C</p><span>30 May 2026 · Transfer · RCT-2026-0439</span></div><div class="led-cr">+₦85,000</div></div>
+            <div class="ledger-row"><div class="led-icon" style="background:#FAEEDA;color:#633806;"><i class="ti ti-arrow-down" style="font-size:13px;"></i></div><div class="led-info"><p>Kingsley Abubakar — SS 1A · <span style="font-size:10px;color:#633806;">Part payment</span></p><span>28 May 2026 · POS · RCT-2026-0438</span></div><div class="led-cr">+₦52,500</div></div>
+            <div class="ledger-row"><div class="led-icon" style="background:#EAF3DE;color:#27500A;"><i class="ti ti-arrow-down" style="font-size:13px;"></i></div><div class="led-info"><p>Miriam Nwosu — Pry 3</p><span>27 May 2026 · Cash · RCT-2026-0437</span></div><div class="led-cr">+₦65,000</div></div>
+            <div class="ledger-row"><div class="led-icon" style="background:#FCEBEB;color:#791F1F;"><i class="ti ti-arrow-up" style="font-size:13px;"></i></div><div class="led-info"><p>Refund — Daniel Musa (duplicate entry)</p><span>20 May 2026 · Cash · REF-2026-0012</span></div><div class="led-dr">−₦5,000</div></div>
+            <div class="ledger-row"><div class="led-icon" style="background:#EAF3DE;color:#27500A;"><i class="ti ti-arrow-down" style="font-size:13px;"></i></div><div class="led-info"><p>Daniel Musa — SS 2B</p><span>19 May 2026 · Transfer · RCT-2026-0436</span></div><div class="led-cr">+₦60,000</div></div>
+            <div class="ledger-row"><div class="led-icon" style="background:#EAF3DE;color:#27500A;"><i class="ti ti-arrow-down" style="font-size:13px;"></i></div><div class="led-info"><p>Chisom Nwosu — SS 1A</p><span>15 May 2026 · Cash · RCT-2026-0435</span></div><div class="led-cr">+₦105,000</div></div>
+          </div>
+          <div style="border-top:0.5px solid var(--color-border-tertiary);margin-top:12px;padding-top:10px;display:flex;justify-content:flex-end;gap:24px;font-size:12px;">
+            <span style="color:var(--color-text-secondary);">Total credits: <strong style="color:#27500A;">+₦562,500</strong></span>
+            <span style="color:var(--color-text-secondary);">Total debits: <strong style="color:#791F1F;">−₦5,000</strong></span>
+            <span style="color:var(--color-text-secondary);">Net: <strong>₦557,500</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- OUTSTANDING FEES -->
+      <div class="bur-panel" id="p-outstanding">
+        <div class="metrics" style="grid-template-columns:repeat(3,1fr);">
+          <div class="mc"><div class="mc-lbl">Total outstanding</div><div class="mc-val">₦5.2M</div><div class="mc-sub dn">110 students</div></div>
+          <div class="mc"><div class="mc-lbl">Fully unpaid</div><div class="mc-val">38</div><div class="mc-sub dn">students</div></div>
+          <div class="mc"><div class="mc-lbl">Partial payment</div><div class="mc-val">72</div><div class="mc-sub pa" style="color:#633806;">students</div></div>
+        </div>
+        <div class="ab-bar">
+          <div class="ab-left">
+            <button class="btn btn-p"><i class="ti ti-bell"></i>Send reminders</button>
+            <button class="btn"><i class="ti ti-download"></i>Export</button>
+          </div>
+          <div class="sel-wrap"><select><option>All classes</option><option>JSS</option><option>SSS</option><option>Primary</option><option>Nursery</option></select></div>
+        </div>
+        <div class="card" style="padding:0;">
+            <table class="tbl">
+            <thead><tr><th style="width:26%">Student</th><th>Class</th><th>Amount due</th><th>Paid</th><th>Balance</th><th>Last payment</th><th>Status</th><th></th></tr></thead>
+            <tbody id="outstanding-tbody">
+              <!-- outstanding rows will be populated from IndexedDB -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RECEIPTS -->
+      <div class="bur-panel" id="p-receipts">
+        <div class="ab-bar">
+          <div class="ab-left">
+            <button class="btn"><i class="ti ti-search"></i>Find receipt</button>
+            <button class="btn"><i class="ti ti-printer"></i>Reprint</button>
+          </div>
+          <div class="sel-wrap"><select><option>All types</option><option>School fees</option><option>Exam fees</option><option>Levies</option></select></div>
+        </div>
+        <div class="three-col">
+          <div class="card">
+            <div class="rcpt-hdr">
+              <p style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-text-secondary);">Rock of Ages School</p>
+              <h3>Official Receipt</h3>
+              <p>RCT-2026-0441</p>
+            </div>
+            <div class="rcpt-box">
+              <div class="rcpt-row"><span style="color:var(--color-text-secondary);">Student</span><span>Adaeze Okonkwo</span></div>
+              <div class="rcpt-row"><span style="color:var(--color-text-secondary);">Class</span><span>JSS 1A</span></div>
+              <div class="rcpt-row"><span style="color:var(--color-text-secondary);">Fee type</span><span>School fees</span></div>
+              <div class="rcpt-row"><span style="color:var(--color-text-secondary);">Term</span><span>2025/26 Term 3</span></div>
+              <div class="rcpt-row"><span style="color:var(--color-text-secondary);">Method</span><span>Cash</span></div>
+              <div class="rcpt-row"><span style="color:var(--color-text-secondary);">Date</span><span>2 Jun 2026</span></div>
+              <div class="rcpt-row" style="margin-top:4px;"><span>Amount paid</span><span style="color:#27500A;font-weight:500;">₦85,000</span></div>
+            </div>
+            <button class="btn" style="width:100%;margin-top:10px;justify-content:center;"><i class="ti ti-printer"></i>Print receipt</button>
+          </div>
+          <div class="card">
+            <div class="rcpt-hdr">
+              <p style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-text-secondary);">Rock of Ages School</p>
+              <h3>Official Receipt</h3>
+              <p>RCT-2026-0440</p>
+            </div>
+            <div class="rcpt-box">
+              <div class="rcpt-row"><span style="color:var(--color-text-secondary);">Student</span><span>Favour Eze</span></div>
+              <div class="rcpt-row"><span style="color:var(--color-text-secondary);">Class</span><span>SS 3A</span></div>
+              <div class="rcpt-row"><span style="color:var(--color-text-secondary);">Fee type</span><span>School fees</span></div>
+              <div class="rcpt-row"><span style="color:var(--color-text-secondary);">Term</span><span>2025/26 Term 3</span></div>
+              <div class="rcpt-row"><span style="color:var(--color-text-secondary);">Method</span><span>Transfer</span></div>
+              <div class="rcpt-row"><span style="color:var(--color-text-secondary);">Date</span><span>1 Jun 2026</span></div>
+              <div class="rcpt-row" style="margin-top:4px;"><span>Amount paid</span><span style="color:#27500A;font-weight:500;">₦105,000</span></div>
+            </div>
+            <button class="btn" style="width:100%;margin-top:10px;justify-content:center;"><i class="ti ti-printer"></i>Print receipt</button>
+          </div>
+          <div class="card">
+            <div class="rcpt-hdr">
+              <p style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-text-secondary);">Rock of Ages School</p>
+              <h3>Official Receipt</h3>
+              <p>RCT-2026-0439</p>
+            </div>
+            <div class="rcpt-box">
+              <div class="rcpt-row"><span style="color:var(--color-text-secondary);">Student</span><span>Hope Igwe</span></div>
+              <div class="rcpt-row"><span style="color:var(--color-text-secondary);">Class</span><span>JSS 3C</span></div>
+              <div class="rcpt-row"><span style="color:var(--color-text-secondary);">Fee type</span><span>School fees</span></div>
+              <div class="rcpt-row"><span style="color:var(--color-text-secondary);">Term</span><span>2025/26 Term 3</span></div>
+              <div class="rcpt-row"><span style="color:var(--color-text-secondary);">Method</span><span>Transfer</span></div>
+              <div class="rcpt-row"><span style="color:var(--color-text-secondary);">Date</span><span>30 May 2026</span></div>
+              <div class="rcpt-row" style="margin-top:4px;"><span>Amount paid</span><span style="color:#27500A;font-weight:500;">₦85,000</span></div>
+            </div>
+            <button class="btn" style="width:100%;margin-top:10px;justify-content:center;"><i class="ti ti-printer"></i>Print receipt</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- INCOME & EXPENSES -->
+      <div class="bur-panel" id="p-income">
+        <div class="metrics">
+          <div class="mc"><div class="mc-lbl">Total income (term 3)</div><div class="mc-val">₦18.4M</div><div class="mc-sub up">Fees + levies</div></div>
+          <div class="mc"><div class="mc-lbl">Total expenses</div><div class="mc-val">₦11.2M</div><div class="mc-sub muted">Salaries, ops</div></div>
+          <div class="mc"><div class="mc-lbl">Net balance</div><div class="mc-val">₦7.2M</div><div class="mc-sub up">Surplus</div></div>
+          <div class="mc"><div class="mc-lbl">Last expense</div><div class="mc-val">₦420K</div><div class="mc-sub muted">Staff salary · Jun</div></div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-hdr">Income vs expenses — monthly</div>
+            <div style="display:flex;gap:12px;margin-bottom:8px;font-size:11px;color:var(--color-text-secondary);">
+              <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#185FA5;display:inline-block;"></span>Income</span>
+              <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#E24B4A;display:inline-block;border:1px dashed #E24B4A;"></span>Expenses</span>
+            </div>
+            <div style="position:relative;width:100%;height:200px;"><canvas id="incExp" role="img" aria-label="Line chart comparing monthly income and expenses">Monthly income vs expenses Jan–Jun 2026.</canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr">Expense breakdown</div>
+            <div class="expense-item"><div class="exp-icon" style="background:#E6F1FB;color:#0C447C;"><i class="ti ti-users" style="font-size:14px;"></i></div><div class="exp-info"><p>Staff salaries</p><span>Monthly payroll</span></div><div class="exp-amt">₦7.8M</div></div>
+            <div class="expense-item"><div class="exp-icon" style="background:#FAEEDA;color:#633806;"><i class="ti ti-bolt" style="font-size:14px;"></i></div><div class="exp-info"><p>Utilities</p><span>Generator, electricity</span></div><div class="exp-amt">₦980K</div></div>
+            <div class="expense-item"><div class="exp-icon" style="background:#EAF3DE;color:#27500A;"><i class="ti ti-tools" style="font-size:14px;"></i></div><div class="exp-info"><p>Maintenance</p><span>Buildings &amp; equipment</span></div><div class="exp-amt">₦650K</div></div>
+            <div class="expense-item"><div class="exp-icon" style="background:#EEEDFE;color:#3C3489;"><i class="ti ti-book" style="font-size:14px;"></i></div><div class="exp-info"><p>Learning materials</p><span>Books, stationery</span></div><div class="exp-amt">₦420K</div></div>
+            <div class="expense-item"><div class="exp-icon" style="background:#FCEBEB;color:#791F1F;"><i class="ti ti-dots-circle-horizontal" style="font-size:14px;"></i></div><div class="exp-info"><p>Miscellaneous</p><span>Admin &amp; other costs</span></div><div class="exp-amt">₦350K</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BUDGET TRACKER -->
+      <div class="bur-panel" id="p-budget">
+        <div class="metrics" style="grid-template-columns:repeat(3,1fr);">
+          <div class="mc"><div class="mc-lbl">Annual budget</div><div class="mc-val">₦54M</div></div>
+          <div class="mc"><div class="mc-lbl">Spent so far</div><div class="mc-val">₦33.6M</div><div class="mc-sub muted">62% utilised</div></div>
+          <div class="mc"><div class="mc-lbl">Remaining</div><div class="mc-val">₦20.4M</div><div class="mc-sub up">38% available</div></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr">Budget utilisation by category</div>
+          <div style="display:flex;flex-direction:column;gap:0;">
+            <div class="prog-row"><div class="prog-lbl">Salaries</div><div class="prog-track"><div class="prog-fill" style="width:72%;background:#185FA5;"></div></div><div class="prog-val">72%</div></div>
+            <div class="prog-row"><div class="prog-lbl">Utilities</div><div class="prog-track"><div class="prog-fill" style="width:55%;background:#185FA5;"></div></div><div class="prog-val">55%</div></div>
+            <div class="prog-row"><div class="prog-lbl">Maintenance</div><div class="prog-track"><div class="prog-fill" style="width:41%;background:#EF9F27;"></div></div><div class="prog-val">41%</div></div>
+            <div class="prog-row"><div class="prog-lbl">Materials</div><div class="prog-track"><div class="prog-fill" style="width:88%;background:#E24B4A;"></div></div><div class="prog-val dn">88%</div></div>
+            <div class="prog-row"><div class="prog-lbl">IT / Tech</div><div class="prog-track"><div class="prog-fill" style="width:95%;background:#E24B4A;"></div></div><div class="prog-val dn">95%</div></div>
+            <div class="prog-row"><div class="prog-lbl">Events</div><div class="prog-track"><div class="prog-fill" style="width:30%;background:#639922;"></div></div><div class="prog-val up">30%</div></div>
+            <div class="prog-row"><div class="prog-lbl">Contingency</div><div class="prog-track"><div class="prog-fill" style="width:18%;background:#639922;"></div></div><div class="prog-val up">18%</div></div>
+          </div>
+        </div>
+        <div style="margin-top:12px;background:#FAEEDA;border-radius:var(--border-radius-md);padding:10px 12px;font-size:12px;color:#633806;display:flex;align-items:center;gap:8px;">
+          <i class="ti ti-alert-triangle" style="font-size:15px;flex-shrink:0;" aria-hidden="true"></i>
+          <span><strong>Learning materials</strong> and <strong>IT/Tech</strong> budgets are near exhaustion. Consider raising a supplementary budget request before end of term.</span>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="bur-panel" id="p-reports">
+        <div class="three-col">
+          <div class="card" style="cursor:pointer;" onclick="sendPrompt('Generate a full term 3 fee collection report for Rock of Ages School')">
+            <div style="width:36px;height:36px;border-radius:var(--border-radius-md);background:#E6F1FB;display:flex;align-items:center;justify-content:center;margin-bottom:10px;"><i class="ti ti-file-analytics" style="font-size:18px;color:#0C447C;" aria-hidden="true"></i></div>
+            <div style="font-size:13px;font-weight:500;margin-bottom:4px;">Term fee collection report</div>
+            <div style="font-size:11px;color:var(--color-text-secondary);">Full breakdown by class, student, and payment status for current term.</div>
+            <div style="margin-top:10px;font-size:11px;color:#185FA5;">Generate ↗</div>
+          </div>
+          <div class="card" style="cursor:pointer;" onclick="sendPrompt('Generate an outstanding fees report with parent contact details for Rock of Ages School')">
+            <div style="width:36px;height:36px;border-radius:var(--border-radius-md);background:#FCEBEB;display:flex;align-items:center;justify-content:center;margin-bottom:10px;"><i class="ti ti-alert-circle" style="font-size:18px;color:#791F1F;" aria-hidden="true"></i></div>
+            <div style="font-size:13px;font-weight:500;margin-bottom:4px;">Outstanding fees report</div>
+            <div style="font-size:11px;color:var(--color-text-secondary);">All unpaid and partial-payment students with parent contact details.</div>
+            <div style="margin-top:10px;font-size:11px;color:#185FA5;">Generate ↗</div>
+          </div>
+          <div class="card" style="cursor:pointer;" onclick="sendPrompt('Generate an income and expenditure statement for Rock of Ages School 2025/26')">
+            <div style="width:36px;height:36px;border-radius:var(--border-radius-md);background:#EAF3DE;display:flex;align-items:center;justify-content:center;margin-bottom:10px;"><i class="ti ti-trending-up" style="font-size:18px;color:#27500A;" aria-hidden="true"></i></div>
+            <div style="font-size:13px;font-weight:500;margin-bottom:4px;">Income &amp; expenditure statement</div>
+            <div style="font-size:11px;color:var(--color-text-secondary);">Full P&amp;L summary — income sources vs all expense categories.</div>
+            <div style="margin-top:10px;font-size:11px;color:#185FA5;">Generate ↗</div>
+          </div>
+          <div class="card" style="cursor:pointer;" onclick="sendPrompt('Generate a class-by-class fee compliance report for Rock of Ages School')">
+            <div style="width:36px;height:36px;border-radius:var(--border-radius-md);background:#EEEDFE;display:flex;align-items:center;justify-content:center;margin-bottom:10px;"><i class="ti ti-chart-bar" style="font-size:18px;color:#3C3489;" aria-hidden="true"></i></div>
+            <div style="font-size:13px;font-weight:500;margin-bottom:4px;">Class compliance report</div>
+            <div style="font-size:11px;color:var(--color-text-secondary);">Fee payment compliance % by class — useful for class teachers.</div>
+            <div style="margin-top:10px;font-size:11px;color:#185FA5;">Generate ↗</div>
+          </div>
+          <div class="card" style="cursor:pointer;" onclick="sendPrompt('Generate a monthly receipts summary for Rock of Ages School')">
+            <div style="width:36px;height:36px;border-radius:var(--border-radius-md);background:#FAEEDA;display:flex;align-items:center;justify-content:center;margin-bottom:10px;"><i class="ti ti-receipt" style="font-size:18px;color:#633806;" aria-hidden="true"></i></div>
+            <div style="font-size:13px;font-weight:500;margin-bottom:4px;">Monthly receipts summary</div>
+            <div style="font-size:11px;color:var(--color-text-secondary);">All receipts issued grouped by month with total and method breakdown.</div>
+            <div style="margin-top:10px;font-size:11px;color:#185FA5;">Generate ↗</div>
+          </div>
+          <div class="card" style="cursor:pointer;" onclick="sendPrompt('Generate a budget vs actual report for Rock of Ages School 2025/26')">
+            <div style="width:36px;height:36px;border-radius:var(--border-radius-md);background:#F1EFE8;display:flex;align-items:center;justify-content:center;margin-bottom:10px;"><i class="ti ti-chart-pie" style="font-size:18px;color:#444441;" aria-hidden="true"></i></div>
+            <div style="font-size:13px;font-weight:500;margin-bottom:4px;">Budget vs actual</div>
+            <div style="font-size:11px;color:var(--color-text-secondary);">Compare approved budget to actual spend across all categories.</div>
+            <div style="margin-top:10px;font-size:11px;color:#185FA5;">Generate ↗</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEE REMINDERS -->
+      <div class="bur-panel" id="p-reminders">
+        <div class="ab-bar">
+          <div class="ab-left">
+            <button class="btn btn-p"><i class="ti ti-send"></i>Send all pending</button>
+            <button class="btn"><i class="ti ti-plus"></i>New reminder</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr">Reminder queue</div>
+          <div>
+            <div class="reminder-item"><div class="rem-dot" style="background:#E24B4A;"></div><div class="rem-info"><p>Gabriel Adeyemi — Pry 5 (₦65,000 unpaid)</p><span>SMS + WhatsApp · Pastor Adeyemi · 08031234567</span></div><span class="pill pr">Unsent</span></div>
+            <div class="reminder-item"><div class="rem-dot" style="background:#E24B4A;"></div><div class="rem-info"><p>Tunde Bakare — JSS 2 (₦85,000 unpaid)</p><span>SMS · Parent Bakare · 08051234567</span></div><span class="pill pr">Unsent</span></div>
+            <div class="reminder-item"><div class="rem-dot" style="background:#E24B4A;"></div><div class="rem-info"><p>Amaka Osei — JSS 3 (₦85,000 unpaid)</p><span>SMS + Email · Mr. Osei · amaka.dad@gmail.com</span></div><span class="pill pr">Unsent</span></div>
+            <div class="reminder-item"><div class="rem-dot" style="background:#EF9F27;"></div><div class="rem-info"><p>Daniel Musa — SS 2 (₦45,000 balance)</p><span>WhatsApp · Mr. Musa · 07061234567</span></div><span class="pill pa">Scheduled</span></div>
+            <div class="reminder-item"><div class="rem-dot" style="background:#639922;"></div><div class="rem-info"><p>Kingsley Abubakar — SS 1 (₦52,500 balance)</p><span>SMS sent 28 May · Alhaji Abubakar</span></div><span class="pill pg">Sent</span></div>
+            <div class="reminder-item"><div class="rem-dot" style="background:#639922;"></div><div class="rem-info"><p>Blessing Otu — Pry 6 (₦35,000 balance)</p><span>SMS sent 20 May · Mrs. Otu</span></div><span class="pill pg">Sent</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEE STRUCTURE -->
+      <div class="bur-panel" id="p-feestructure">
+        <div class="ab-bar">
+          <div class="ab-left"><button class="btn btn-p"><i class="ti ti-check"></i>Save changes</button></div>
+          <div class="sel-wrap"><select><option>2025/26 Academic Year</option><option>2026/27 Academic Year</option></select></div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-hdr">School fees per term</div>
+            <table class="tbl">
+              <thead><tr><th>Level</th><th>Term 1</th><th>Term 2</th><th>Term 3</th></tr></thead>
+              <tbody>
+                <tr><td>Nursery 1 &amp; 2</td><td>₦55,000</td><td>₦55,000</td><td>₦55,000</td></tr>
+                <tr><td>Primary 1–3</td><td>₦65,000</td><td>₦65,000</td><td>₦65,000</td></tr>
+                <tr><td>Primary 4–6</td><td>₦65,000</td><td>₦65,000</td><td>₦65,000</td></tr>
+                <tr><td>JSS 1–3</td><td>₦85,000</td><td>₦85,000</td><td>₦85,000</td></tr>
+                <tr><td>SSS 1–3</td><td>₦105,000</td><td>₦105,000</td><td>₦105,000</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-hdr">Other levies &amp; fees</div>
+            <table class="tbl">
+              <thead><tr><th>Item</th><th>Amount</th><th>Applies to</th></tr></thead>
+              <tbody>
+                <tr><td>Development levy</td><td>₦15,000</td><td>All</td></tr>
+                <tr><td>Exam fees (WAEC)</td><td>₦25,000</td><td>SS 3</td></tr>
+                <tr><td>Exam fees (NECO)</td><td>₦20,000</td><td>SS 3</td></tr>
+                <tr><td>Uniform (full set)</td><td>₦18,000</td><td>New students</td></tr>
+                <tr><td>Books (Primary)</td><td>₦12,000</td><td>Pry 1–6</td></tr>
+                <tr><td>Books (Secondary)</td><td>₦18,000</td><td>JSS/SSS</td></tr>
+                <tr><td>ID card</td><td>₦2,000</td><td>All</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const titles={overview:'Dashboard',collect:'Collect payment',ledger:'Payment ledger',outstanding:'Outstanding fees',receipts:'Receipts',income:'Income & expenses',budget:'Budget tracker',reports:'Reports',reminders:'Fee reminders',feestructure:'Fee structure'};
+function show(id,el){
+  document.querySelectorAll('.bur-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.bur-nav a').forEach(a=>a.classList.remove('active'));
+  document.getElementById('p-'+id).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('bur-title').textContent=titles[id]||id;
+}
+function recordPayment(){
+  const s=document.getElementById('cp-student').value||'Student';
+  const a=document.getElementById('cp-amount').value||'0';
+  const m=document.getElementById('cp-method').value;
+  const el=document.getElementById('cp-success');
+  el.style.display='flex';
+  el.innerHTML='<i class="ti ti-check" style="font-size:15px;"></i> Payment of ₦'+Number(a).toLocaleString()+' recorded for '+s+' via '+m+'. Receipt RCT-2026-0442 generated.';
+  setTimeout(()=>el.style.display='none',5000);
+}
+
+const isDark=matchMedia('(prefers-color-scheme: dark)').matches;
+const tc=isDark?'rgba(255,255,255,0.5)':'rgba(0,0,0,0.45)';
+const gc=isDark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.05)';
+const mo=['Jan','Feb','Mar','Apr','May','Jun'];
+
+new Chart(document.getElementById('collChart'),{
+  type:'bar',
+  data:{labels:mo,datasets:[
+    {label:'Collected',data:[2100,3800,2400,4200,3600,2300],backgroundColor:'#185FA5',borderRadius:3,barPercentage:0.55},
+    {label:'Target',data:[3200,3200,3200,3200,3200,3200],backgroundColor:'rgba(226,75,74,0.18)',borderRadius:3,barPercentage:0.55,borderColor:'#E24B4A',borderWidth:1,borderDash:[4,3]}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:10}}},y:{grid:{color:gc},ticks:{color:tc,font:{size:10},callback:v=>'₦'+v/1000+'K'}}}}
+});
+
+new Chart(document.getElementById('statusDonut'),{
+  type:'doughnut',
+  data:{labels:['Paid','Partial','Unpaid'],datasets:[{data:[65,22,13],backgroundColor:['#639922','#EF9F27','#E24B4A'],borderWidth:0,hoverOffset:3}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{display:false}}}
+});
+
+new Chart(document.getElementById('incExp'),{
+  type:'line',
+  data:{labels:mo,datasets:[
+    {label:'Income',data:[2100,3800,2400,4200,3600,2300],borderColor:'#185FA5',backgroundColor:'rgba(24,95,165,0.07)',fill:true,tension:0.4,pointRadius:3,pointBackgroundColor:'#185FA5'},
+    {label:'Expenses',data:[1800,1900,1850,2000,1950,1900],borderColor:'#E24B4A',backgroundColor:'rgba(226,75,74,0.06)',fill:true,tension:0.4,borderDash:[5,3],pointRadius:3,pointBackgroundColor:'#E24B4A'}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:gc},ticks:{color:tc,font:{size:10}}},y:{grid:{color:gc},ticks:{color:tc,font:{size:10},callback:v=>'₦'+v/1000+'K'}}}}
+});
+</script>

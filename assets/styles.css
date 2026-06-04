@@ -1,0 +1,25 @@
+:root{
+  --navy:#0a1f44;
+  --navy2:#122850;
+  --gold:#c8972a;
+  --gold-lt:#f0c85a;
+  --sidebar-w:200px;
+  --color-background-primary:#ffffff;
+  --color-background-secondary:#f5f4f0;
+  --color-background-tertiary:#edecea;
+  --color-text-primary:#1a1a18;
+  --color-text-secondary:#6b6b67;
+  --color-text-tertiary:#9d9d99;
+  --color-border-tertiary:#e2e0da;
+  --color-border-secondary:#ccc9c2;
+  --border-radius-md:6px;
+  --border-radius-lg:8px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{font-family:Georgia, serif;margin:0;background:var(--color-background-primary);color:var(--color-text-primary)}
+a{color:inherit}
+/* small utility to hide elements visually */
+.sr-only{position:absolute;left:-9999px}
+
+/* keep existing component styles in-page for now; this file centralizes tokens */

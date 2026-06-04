@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Login — Rock of Ages</title>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <style>
+      .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+      .login-box{width:360px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:18px}
+      .form-grp{margin-bottom:12px}
+      label{display:block;font-size:12px;color:var(--color-text-secondary);margin-bottom:6px}
+      input,select{width:100%;padding:8px;border:0.5px solid var(--color-border-tertiary);border-radius:6px}
+      .actions{display:flex;gap:8px;justify-content:flex-end}
+      .btn{padding:8px 12px;border-radius:6px;border:0.5px solid var(--color-border-secondary);cursor:pointer}
+      .btn-primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+    </style>
+  </head>
+  <body>
+    <main class="login-wrap">
+      <div class="login-box">
+        <h2 style="margin-bottom:8px">Sign in</h2>
+        <p style="margin-bottom:12px;color:var(--color-text-secondary)">Choose your role and sign in.</p>
+        <form id="login-form">
+          <div class="form-grp"><label>Username</label><input id="login-username" required autocomplete="username"></div>
+          <div class="form-grp"><label>Password</label><input id="login-password" type="password" required autocomplete="current-password"></div>
+          <div id="login-error" style="color:#b00020;height:18px;margin-bottom:6px"></div>
+          <div class="actions"><button type="submit" class="btn btn-primary">Login</button></div>
+        </form>
+        <p style="margin-top:12px;font-size:12px;color:var(--color-text-tertiary)">Default demo accounts: admin/admin, teacher/teacher, bursar/bursar</p>
+      </div>
+    </main>
+    <script src="assets/db.js"></script>
+    <script src="assets/app.js" defer></script>
+  </body>
+</html>
