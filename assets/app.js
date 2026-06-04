@@ -303,7 +303,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   if(showSignup) showSignup.addEventListener('click', (ev)=>{ ev.preventDefault(); showAuthPanel('signup'); });
   const showLogin = document.getElementById('show-login');
   if(showLogin) showLogin.addEventListener('click', (ev)=>{ ev.preventDefault(); showAuthPanel('login'); });
-  showAuthPanel(document.getElementById('signup-form') ? 'login' : 'login');
+  showAuthPanel('login');
 
   // secure dashboards: if on dashboard pages, require role
   if(location.pathname.endsWith('admin_dashboard.html')){

@@ -490,6 +490,7 @@ a {
   justify-content: center;
   font-size: 1.2rem;
   flex-shrink: 0;
+  color: var(--white);
 }
 .roa-level-header h3 {
   font-family: "Playfair Display", serif;
@@ -892,6 +893,7 @@ a {
   justify-content: center;
   flex-shrink: 0;
   font-size: 1rem;
+  color: var(--white);
 }
 .roa-contact-item-text .label {
   font-size: 0.72rem;
@@ -3490,11 +3492,16 @@ body {
 }
 .login-school-name {
   margin-top: 8px;
-    color: var(--gold-lt);
+  color: #ffffff;
   font-family: "Playfair Display", serif;
   font-size: 2.05rem;
   font-weight: 700;
   letter-spacing: 0.06em;
+  text-align: center;
+}
+.login-school-name .school-tagline {
+  display: block;
+  color: var(--gold-lt);
 }
 .demo-creds ul {
   margin: 0;
